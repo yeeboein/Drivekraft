@@ -1,5 +1,7 @@
 # Drivekraft
 
+**[⬇ Download page](https://yeeboein.github.io/Drivekraft/)** · [Latest release](https://github.com/yeeboein/Drivekraft/releases/latest)
+
 **Play your Minecraft worlds from a USB drive.** Drivekraft is a Fabric mod for Minecraft 1.21.1 that adds a
 **Drivekraft Worlds** menu to the world selection screen. It shows every world on your plugged-in USB drives.
 You can play a world straight off the stick, or play it on the computer and save it back to the stick

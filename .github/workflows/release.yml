@@ -1,0 +1,38 @@
+name: release
+# Push a tag like v1.0.0 to publish a release with the mod jar attached.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build
+      # also publish a copy with a fixed name so the download page link never changes
+      - run: cp build/libs/drivekraft-*[0-9].jar build/libs/drivekraft.jar && ls build/libs
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Drivekraft ${{ github.ref_name }}
+          body: |
+            Drivekraft for **Minecraft 1.21.1** (Fabric).
+
+            1. Install [Fabric Loader](https://fabricmc.net/use/) for 1.21.1 and [Fabric API](https://modrinth.com/mod/fabric-api).
+            2. Put `drivekraft.jar` in your `.minecraft/mods` folder.
+            3. Start the game and click the Drivekraft icon next to **Singleplayer**.
+
+            Download page: https://yeeboein.github.io/Drivekraft/
+          files: |
+            build/libs/drivekraft.jar
+            build/libs/drivekraft-*[0-9].jar
+            server/DrivekraftServer.java
