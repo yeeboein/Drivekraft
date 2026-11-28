@@ -32,14 +32,8 @@ jobs:
           tag_name: ${{ inputs.version || github.ref_name }}
           target_commitish: ${{ github.sha }}
           name: Drivekraft ${{ inputs.version || github.ref_name }}
-          body: |
-            Drivekraft for **Minecraft 1.21.1** (Fabric).
-
-            1. Install [Fabric Loader](https://fabricmc.net/use/) for 1.21.1 and [Fabric API](https://modrinth.com/mod/fabric-api).
-            2. Put `drivekraft.jar` in your `.minecraft/mods` folder.
-            3. Start the game and click the Drivekraft icon next to **Singleplayer**.
-
-            Download page: https://yeeboein.github.io/Drivekraft/
+          body_path: .github/RELEASE_NOTES.md
+          make_latest: true
           files: |
             build/libs/drivekraft.jar
             build/libs/drivekraft-*[0-9].jar
