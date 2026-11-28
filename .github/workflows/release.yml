@@ -9,7 +9,7 @@ on:
       version:
         description: Version tag to create (e.g. v1.0.0)
         required: true
-        default: v1.0.0
+        default: v1.1.0
 
 permissions:
   contents: write
@@ -22,11 +22,17 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew build
-      # also publish a copy with a fixed name so the download page link never changes
-      - run: cp build/libs/drivekraft-*[0-9].jar build/libs/drivekraft.jar && ls build/libs
+      # Fixed file names so download links never change:
+      #   drivekraft-mc<version>.jar for every Minecraft version, drivekraft.jar = newest Minecraft version
+      - run: |
+          cd build/libs
+          for f in drivekraft-*+*.jar; do mc="${f##*+}"; cp "$f" "drivekraft-mc${mc}"; done
+          newest=$(ls drivekraft-mc*.jar | sed 's/drivekraft-mc//; s/\.jar$//' | sort -V | tail -1)
+          cp "drivekraft-mc${newest}.jar" drivekraft.jar
+          ls -la
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.version || github.ref_name }}
@@ -35,6 +41,5 @@ jobs:
           body_path: .github/RELEASE_NOTES.md
           make_latest: true
           files: |
-            build/libs/drivekraft.jar
-            build/libs/drivekraft-*[0-9].jar
+            build/libs/*.jar
             server/DrivekraftServer.java

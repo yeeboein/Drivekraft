@@ -4,5 +4,18 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+    plugins {
+        // 26.x and newer ship without obfuscation: no remapping needed
+        id 'net.fabricmc.fabric-loom' version '1.19.6'
+        // older versions: remapped with Yarn names
+        id 'net.fabricmc.fabric-loom-remap' version '1.19.6'
+    }
 }
+
 rootProject.name = 'drivekraft'
+
+// Every folder in versions/ is one Minecraft version build.
+file('versions').eachDir { dir ->
+    include ":${dir.name}"
+    project(":${dir.name}").projectDir = dir
+}

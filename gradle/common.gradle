@@ -1,0 +1,50 @@
+// Shared setup applied by every versions/<mc>/build.gradle
+
+version = "${rootProject.mod_version}+${project.minecraft_version}"
+group = rootProject.maven_group
+
+base {
+    archivesName = 'drivekraft'
+}
+
+sourceSets {
+    main {
+        java.srcDir rootProject.file('common/src/main/java')
+        resources.srcDir rootProject.file('common/src/main/resources')
+    }
+}
+
+processResources {
+    def props = [version: project.version, mc_range: project.mc_range, java_version: project.java_version]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = project.java_version as Integer
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    withSourcesJar()
+}
+
+jar {
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_drivekraft" }
+    }
+    // Lets `java -jar drivekraft.jar open World.drivekraft` work (double-clicking a .drivekraft file).
+    manifest {
+        attributes 'Main-Class': 'com.drivekraft.opener.DrivekraftOpener'
+    }
+}
+
+// Collect the finished jar of every version in the root build/libs folder.
+def finalJar = tasks.findByName('remapJar') ?: tasks.named('jar').get()
+def collectJar = tasks.register('collectJar', Copy) {
+    from finalJar
+    into rootProject.layout.buildDirectory.dir('libs')
+}
+tasks.named('build') { finalizedBy collectJar }

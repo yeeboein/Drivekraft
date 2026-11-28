@@ -5,7 +5,7 @@
 <h2 align="center">Drivekraft: your Minecraft worlds on a USB stick</h2>
 
 <p align="center">
-  <b>Minecraft 1.21.1</b> · Fabric · Windows / macOS / Linux<br>
+  <b>Minecraft 26.3 and 1.21–1.21.1</b> · Fabric · Windows / macOS / Linux<br>
   <a href="https://yeeboein.github.io/Drivekraft/">Download page</a> · <a href="https://github.com/yeeboein/Drivekraft#readme">Full guide</a>
 </p>
 
@@ -13,13 +13,16 @@
 
 ## ⬇ Which file do I download?
 
-| File | What it is |
-|---|---|
-| **`drivekraft.jar`** | **The mod. This is the one you want.** Put it in your `mods` folder |
-| `drivekraft-<version>.jar` | The same mod with the version in the file name |
-| `DrivekraftServer.java` | Optional: run your own sync server (see the guide). Most people don't need this |
+Pick the file for **your Minecraft version**:
 
-You also need **[Fabric Loader](https://fabricmc.net/use/)** and **[Fabric API](https://modrinth.com/mod/fabric-api)** for Minecraft **1.21.1**.
+| Your Minecraft | Download |
+|---|---|
+| **26.3** | **`drivekraft-mc26.3.jar`** |
+| **1.21 – 1.21.1** | **`drivekraft-mc1.21.1.jar`** |
+
+The other files: `drivekraft.jar` is the same as the newest version above, the `drivekraft-<mod version>+<mc>.jar` files are identical copies with the full version in the name, and `DrivekraftServer.java` is the optional self-hosted sync server (most people don't need it).
+
+You also need **[Fabric Loader](https://fabricmc.net/use/)** and **[Fabric API](https://modrinth.com/mod/fabric-api)** for the same Minecraft version.
 
 ## ✨ Features
 
@@ -35,12 +38,12 @@ You also need **[Fabric Loader](https://fabricmc.net/use/)** and **[Fabric API](
 
 ## 🛠 Install
 
-1. Install **Fabric Loader** for **1.21.1** with the [Fabric installer](https://fabricmc.net/use/).
-2. Put **`drivekraft.jar`** and **Fabric API** in your mods folder:
+1. Install **Fabric Loader** for your Minecraft version with the [Fabric installer](https://fabricmc.net/use/).
+2. Put the **Drivekraft jar for your version** and **Fabric API** in your mods folder:
    - Windows: `%appdata%\.minecraft\mods`
    - macOS: `~/Library/Application Support/minecraft/mods`
    - Linux: `~/.minecraft/mods`
-3. Start Minecraft with the **fabric-loader-1.21.1** profile, plug in your USB drive, and click the Drivekraft icon next to **Singleplayer**.
+3. Start Minecraft with the **fabric-loader** profile for your version, plug in your USB drive, and click the Drivekraft icon next to **Singleplayer**.
 
 *Optional:* to make `.drivekraft` files open on double-click, go to **Drivekraft Worlds → Settings → Register .drivekraft Files**.
 

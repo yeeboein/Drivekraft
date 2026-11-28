@@ -2,7 +2,7 @@
 
 **[⬇ Download page](https://yeeboein.github.io/Drivekraft/)** · [Latest release](https://github.com/yeeboein/Drivekraft/releases/latest)
 
-**Play your Minecraft worlds from a USB drive.** Drivekraft is a Fabric mod for Minecraft 1.21.1 that adds a
+**Play your Minecraft worlds from a USB drive.** Drivekraft is a Fabric mod for **Minecraft 26.3** and **1.21–1.21.1** that adds a
 **Drivekraft Worlds** menu to the world selection screen. It shows every world on your plugged-in USB drives.
 You can play a world straight off the stick, or play it on the computer and save it back to the stick
 afterwards. Worlds can also be packed into a single **`.drivekraft` file**: double-click it and the world opens in Minecraft.
@@ -55,9 +55,16 @@ backup on open · unplug reminder · show all drives (Windows USB SSDs that repo
 
 ## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for **Minecraft 1.21.1** and put
-   [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
-2. Put `drivekraft-1.0.0.jar` in `.minecraft/mods`.
+1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version and put
+   [Fabric API](https://modrinth.com/mod/fabric-api) for that version in your `mods` folder.
+2. Download the jar for your version from the [latest release](https://github.com/yeeboein/Drivekraft/releases/latest)
+   and put it in `.minecraft/mods`:
+
+   | Minecraft | File |
+   |---|---|
+   | 26.3 | `drivekraft-mc26.3.jar` |
+   | 1.21 – 1.21.1 | `drivekraft-mc1.21.1.jar` |
+
 3. Start the game and click the Drivekraft icon to the left of **Singleplayer**, or go to **Singleplayer** and click
    **Drivekraft Worlds** (top left).
 
@@ -75,7 +82,7 @@ What happens when you double-click:
   `launchCommand` in `~/.drivekraft/opener.properties`. For example, with Prism Launcher:
   `launchCommand=prismlauncher -l "My Instance"`
 
-You can do the same from a terminal: `java -jar drivekraft-1.0.0.jar open "My World.drivekraft"`
+You can do the same from a terminal: `java -jar drivekraft-mc26.3.jar open "My World.drivekraft"`
 (`info <file>` prints a world file's manifest, `register` registers the file type).
 
 ---
@@ -137,11 +144,33 @@ all with `Authorization: Bearer <token>`.
 
 ## Building
 
+You need **Java 25** to build (Gradle 9 and Fabric Loom run on it).
+
 ```bash
 ./gradlew build
 ```
 
-The jar ends up in `build/libs/`. It needs Java 21.
+This builds one jar per Minecraft version and collects them in `build/libs/`. To build or run just one version:
+
+```bash
+./gradlew :26.3:build
+```
+
+```bash
+./gradlew :1.21.1:runClient
+```
+
+### Project layout
+
+| Folder | What's in it |
+|---|---|
+| `common/` | Everything that doesn't depend on the Minecraft version: drives, `.drivekraft` files, backups, sessions, server sync, the double-click opener |
+| `versions/26.3/` | Screens and game hooks for Minecraft 26.x (Mojang's official names, no remapping) |
+| `versions/1.21.1/` | Screens and game hooks for Minecraft 1.21–1.21.1 (Yarn names) |
+| `server/` | The optional self-hosted sync server |
+
+To add another Minecraft version, copy the closest `versions/<mc>/` folder, change its `gradle.properties`, and fix whatever
+the compiler reports. The shared code talks to Minecraft only through `common/.../platform/Platform.java`.
 
 ## License
 
