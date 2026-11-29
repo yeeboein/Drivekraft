@@ -1,5 +1,6 @@
 name: release
-# Publishes one GitHub release per Minecraft version (tags mc-1.21.11, mc-26.1, ...), each with its own jar.
+# Publishes one GitHub release per Minecraft version (tags mc-1.21.11, mc-26.1, ...), each with its own jar,
+# and uploads the same jars to Modrinth when the MODRINTH_TOKEN secret is set (versions already there are skipped).
 # Run it from the Actions tab ("Run workflow"). Releases are replaced in place, so download links never change:
 #   https://github.com/<owner>/<repo>/releases/download/mc-<version>/drivekraft-mc<version>.jar
 on:
@@ -38,4 +39,38 @@ jobs:
             latest=false; [ "$mc" = "$newest" ] && latest=true
             gh release create "$tag" "$jar" server/DrivekraftServer.java --target "$GITHUB_SHA" \
               --title "Drivekraft ${ver} for Minecraft ${label}" --notes-file notes.md --latest="$latest"
+          done
+      - name: Upload to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT: ${{ vars.MODRINTH_PROJECT || 'drivekraft' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MODRINTH_TOKEN}" ]; then
+            echo "MODRINTH_TOKEN secret not set - skipping Modrinth."
+            exit 0
+          fi
+          api=https://api.modrinth.com/v2
+          ua="yeeboein/Drivekraft (GitHub Actions)"
+          project_id=$(curl -sf -H "User-Agent: $ua" "$api/project/$MODRINTH_PROJECT" | jq -r .id)
+          fabric_api=$(curl -sf -H "User-Agent: $ua" "$api/project/fabric-api" | jq -r .id)
+          existing=$(curl -sf -H "User-Agent: $ua" "$api/project/$project_id/version" | jq -r '.[].version_number')
+          ver=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          newest=$(ls versions | sort -V | tail -1)
+          for dir in versions/*/; do
+            mc=$(basename "$dir")
+            number="${ver}+${mc}"
+            if grep -qx "$number" <<< "$existing"; then echo "Modrinth already has $number"; continue; fi
+            label=$(grep '^mc_label=' "versions/$mc/gradle.properties" | cut -d= -f2-)
+            games=$(grep '^modrinth_game_versions=' "versions/$mc/gradle.properties" | cut -d= -f2- | jq -Rc 'split(",")')
+            featured=false; [ "$mc" = "$newest" ] && featured=true
+            data=$(jq -nc --arg p "$project_id" --arg n "$number" --arg t "Drivekraft ${ver} for Minecraft ${label}" \
+              --arg c "Drivekraft ${ver} for Minecraft ${label}. See the GitHub release for details: https://github.com/${GITHUB_REPOSITORY}/releases/tag/mc-${mc}" \
+              --argjson g "$games" --argjson f "$featured" --arg fapi "$fabric_api" \
+              '{project_id:$p, version_number:$n, name:$t, changelog:$c, game_versions:$g, loaders:["fabric"],
+                version_type:"release", featured:$f, file_parts:["file"], primary_file:"file",
+                dependencies:[{project_id:$fapi, dependency_type:"required"}]}')
+            curl -sf -X POST "$api/version" -H "Authorization: $MODRINTH_TOKEN" -H "User-Agent: $ua" \
+              --form-string "data=$data" -F "file=@build/libs/drivekraft-mc${mc}.jar;type=application/java-archive" > /dev/null
+            echo "Uploaded $number to Modrinth"
           done
