@@ -78,10 +78,13 @@ public class DrivekraftSettingsScreen extends Screen {
                 .create(r, y, 150, 20, Component.translatable("drivekraft.settings.backup_on_open"), (b, v) -> cfg.backupOnOpen = v));
         y += 22;
         addRenderableWidget(CycleButton.onOffBuilder(cfg.ejectReminder)
-                .create(l, y, 150, 20, Component.translatable("drivekraft.settings.eject"), (b, v) -> cfg.ejectReminder = v));
+                .create(l, y, 100, 20, Component.translatable("drivekraft.settings.eject"), (b, v) -> cfg.ejectReminder = v));
         addRenderableWidget(CycleButton.onOffBuilder(cfg.showAllDrives)
                 .withTooltip(v -> Tooltip.create(Component.translatable("drivekraft.settings.all_drives.tip")))
-                .create(r, y, 150, 20, Component.translatable("drivekraft.settings.all_drives"), (b, v) -> cfg.showAllDrives = v));
+                .create(l + 104, y, 100, 20, Component.translatable("drivekraft.settings.all_drives"), (b, v) -> cfg.showAllDrives = v));
+        addRenderableWidget(CycleButton.onOffBuilder(cfg.autoArchive)
+                .withTooltip(v -> Tooltip.create(Component.translatable("drivekraft.settings.auto_file.tip")))
+                .create(l + 208, y, 100, 20, Component.translatable("drivekraft.settings.auto_file"), (b, v) -> cfg.autoArchive = v));
 
         y += 26;
         extraDrives = field(l, y, 308, String.join(";", cfg.extraDrives), "drivekraft.settings.extra_drives.hint");
@@ -94,8 +97,12 @@ public class DrivekraftSettingsScreen extends Screen {
         serverToken.addFormatter((s, i) -> FormattedCharSequence.forward("*".repeat(s.length()), Style.EMPTY));
         testButton = addRenderableWidget(Button.builder(Component.translatable("drivekraft.settings.test"), b -> testServer()).bounds(l + 204, y, 104, 20).build());
         y += 22;
+        addRenderableWidget(CycleButton.<String>builder(v -> Component.translatable("drivekraft.settings.singleplayer." + v), cfg.singleplayerOpensDrivekraft() ? "drivekraft" : "vanilla")
+                .withValues(java.util.List.of("vanilla", "drivekraft"))
+                .withTooltip(v -> Tooltip.create(Component.translatable("drivekraft.settings.singleplayer.tip")))
+                .create(l, y, 150, 20, Component.translatable("drivekraft.settings.singleplayer"), (b, v) -> cfg.singleplayer = v));
         addRenderableWidget(Button.builder(Component.translatable("drivekraft.settings.register"), b -> registerFileType())
-                .bounds(l, y, 308, 20).tooltip(Tooltip.create(Component.translatable("drivekraft.settings.register.tip"))).build());
+                .bounds(l + 154, y, 154, 20).tooltip(Tooltip.create(Component.translatable("drivekraft.settings.register.tip"))).build());
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 100, height - 26, 200, 20).build());
     }

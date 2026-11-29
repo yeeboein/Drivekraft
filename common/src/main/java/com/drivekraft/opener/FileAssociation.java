@@ -39,14 +39,37 @@ public final class FileAssociation {
         return linux(stable, java);
     }
 
+    /** The Drivekraft icon (PNG) from inside the jar. */
+    static byte[] iconPng() throws IOException {
+        try (var in = FileAssociation.class.getResourceAsStream("/assets/drivekraft/icon.png")) {
+            if (in == null) throw new IOException("Drivekraft icon missing from the jar");
+            return in.readAllBytes();
+        }
+    }
+
+    /** A Windows .ico holding the PNG icon (supported since Windows Vista). */
+    static byte[] icoFromPng(byte[] png) {
+        java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(6 + 16 + png.length).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        b.putShort((short) 0).putShort((short) 1).putShort((short) 1);            // reserved, type icon, 1 image
+        int w = ((png[16] & 0xFF) << 24) | ((png[17] & 0xFF) << 16) | ((png[18] & 0xFF) << 8) | (png[19] & 0xFF); // PNG IHDR width
+        int h = ((png[20] & 0xFF) << 24) | ((png[21] & 0xFF) << 16) | ((png[22] & 0xFF) << 8) | (png[23] & 0xFF);
+        b.put((byte) (w >= 256 ? 0 : w)).put((byte) (h >= 256 ? 0 : h)).put((byte) 0).put((byte) 0); // size (0 = 256), no palette
+        b.putShort((short) 1).putShort((short) 32);                               // planes, bits per pixel
+        b.putInt(png.length).putInt(6 + 16);                                      // image size, offset
+        b.put(png);
+        return b.array();
+    }
+
     private static String windows(Path jar, Path java) throws IOException, InterruptedException {
         Path javaw = java.resolveSibling("javaw.exe");
         if (!Files.exists(javaw)) javaw = java;
+        Path ico = LaunchRequest.home().resolve("drivekraft.ico");
+        Files.write(ico, icoFromPng(iconPng()));
         String command = "\"" + javaw + "\" -jar \"" + jar + "\" open \"%1\"";
         String reg = "Windows Registry Editor Version 5.00\r\n\r\n"
                 + "[HKEY_CURRENT_USER\\Software\\Classes\\.drivekraft]\r\n@=\"Drivekraft.World\"\r\n\r\n"
                 + "[HKEY_CURRENT_USER\\Software\\Classes\\Drivekraft.World]\r\n@=\"Drivekraft World\"\r\n\r\n"
-                + "[HKEY_CURRENT_USER\\Software\\Classes\\Drivekraft.World\\DefaultIcon]\r\n@=" + regString(javaw + ",0") + "\r\n\r\n"
+                + "[HKEY_CURRENT_USER\\Software\\Classes\\Drivekraft.World\\DefaultIcon]\r\n@=" + regString(ico.toString()) + "\r\n\r\n"
                 + "[HKEY_CURRENT_USER\\Software\\Classes\\Drivekraft.World\\shell\\open\\command]\r\n@=" + regString(command) + "\r\n";
         Path file = LaunchRequest.home().resolve("register-drivekraft.reg");
         Files.writeString(file, reg, StandardCharsets.UTF_16LE);
@@ -58,6 +81,7 @@ public final class FileAssociation {
         System.arraycopy(body, 0, withBom, 2, body.length);
         Files.write(file, withBom);
         run("reg", "import", file.toString());
+        tryRun(new ArrayList<>(), "ie4uinit.exe", "-show"); // refresh Explorer's icons
         return "Registered .drivekraft for your Windows user. Double-click a world file to play it.";
     }
 
@@ -92,24 +116,53 @@ public final class FileAssociation {
                 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
                   <mime-type type="application/x-drivekraft">
                     <comment>Drivekraft World</comment>
+                    <icon name="application-x-drivekraft"/>
                     <glob pattern="*.drivekraft"/>
                   </mime-type>
                 </mime-info>
                 """);
+        Path icons = share.resolve("icons").resolve("hicolor");
+        Path mimeIcon = icons.resolve("128x128").resolve("mimetypes").resolve("application-x-drivekraft.png");
+        Path appIcon = icons.resolve("128x128").resolve("apps").resolve("drivekraft.png");
+        Files.createDirectories(mimeIcon.getParent());
+        Files.createDirectories(appIcon.getParent());
+        byte[] png = iconPng();
+        Files.write(mimeIcon, png);
+        Files.write(appIcon, png);
         Files.writeString(apps.resolve("drivekraft-opener.desktop"), "[Desktop Entry]\n"
                 + "Type=Application\n"
                 + "Name=Drivekraft\n"
                 + "Comment=Play a Drivekraft world in Minecraft\n"
                 + "Exec=" + desktopQuote(java.toString()) + " -jar " + desktopQuote(jar.toString()) + " open %f\n"
                 + "MimeType=application/x-drivekraft;\n"
+                + "Icon=drivekraft\n"
                 + "Terminal=false\n"
                 + "NoDisplay=true\n"
                 + "Categories=Game;\n");
         List<String> notes = new ArrayList<>();
         tryRun(notes, "update-mime-database", share.resolve("mime").toString());
         tryRun(notes, "update-desktop-database", apps.toString());
-        tryRun(notes, "xdg-mime", "default", "drivekraft-opener.desktop", "application/x-drivekraft");
+        List<String> xdg = new ArrayList<>();
+        tryRun(xdg, "xdg-mime", "default", "drivekraft-opener.desktop", "application/x-drivekraft");
+        if (!xdg.isEmpty()) setDefaultAppDirectly(); // no xdg-mime: write the default-app entry ourselves
+        tryRun(new ArrayList<>(), "gtk-update-icon-cache", "-f", "-t", icons.toString());
         return "Registered .drivekraft for your user" + (notes.isEmpty() ? "." : " (" + String.join(", ", notes) + ").");
+    }
+
+    /** Adds "application/x-drivekraft=drivekraft-opener.desktop" to ~/.config/mimeapps.list [Default Applications]. */
+    static void setDefaultAppDirectly() throws IOException {
+        Path file = Paths.get(System.getProperty("user.home"), ".config", "mimeapps.list");
+        Files.createDirectories(file.getParent());
+        List<String> lines = Files.exists(file) ? new ArrayList<>(Files.readAllLines(file)) : new ArrayList<>();
+        lines.removeIf(l -> l.startsWith("application/x-drivekraft="));
+        int section = lines.indexOf("[Default Applications]");
+        if (section < 0) {
+            if (!lines.isEmpty()) lines.add("");
+            lines.add("[Default Applications]");
+            section = lines.size() - 1;
+        }
+        lines.add(section + 1, "application/x-drivekraft=drivekraft-opener.desktop");
+        Files.write(file, lines);
     }
 
     private static String mac(Path jar, Path java) throws IOException, InterruptedException {
@@ -125,9 +178,16 @@ public final class FileAssociation {
         Files.writeString(scpt, script);
         run("osacompile", "-o", app.toString(), scpt.toString());
         Path plist = app.resolve("Contents").resolve("Info.plist");
+        // file icon: build an .icns from the PNG with the built-in sips tool
+        Path png = LaunchRequest.home().resolve("drivekraft-icon.png");
+        Files.write(png, iconPng());
+        Path icns = app.resolve("Contents").resolve("Resources").resolve("drivekraft.icns");
+        Files.createDirectories(icns.getParent());
+        tryRun(new ArrayList<>(), "sips", "-s", "format", "icns", png.toString(), "--out", icns.toString());
+        tryRun(new ArrayList<>(), "plutil", "-replace", "CFBundleIconFile", "-string", "drivekraft", plist.toString());
         tryRun(new ArrayList<>(), "plutil", "-replace", "CFBundleIdentifier", "-string", "com.drivekraft.opener", plist.toString());
         tryRun(new ArrayList<>(), "plutil", "-replace", "CFBundleDocumentTypes", "-json",
-                "[{\"CFBundleTypeExtensions\":[\"drivekraft\"],\"CFBundleTypeName\":\"Drivekraft World\",\"CFBundleTypeRole\":\"Viewer\",\"LSHandlerRank\":\"Owner\"}]",
+                "[{\"CFBundleTypeExtensions\":[\"drivekraft\"],\"CFBundleTypeName\":\"Drivekraft World\",\"CFBundleTypeRole\":\"Viewer\",\"LSHandlerRank\":\"Owner\",\"CFBundleTypeIconFile\":\"drivekraft\"}]",
                 plist.toString());
         tryRun(new ArrayList<>(), "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister", "-f", app.toString());
         return "Created ~/Applications/Drivekraft Opener.app. Right-click a .drivekraft file > Get Info > Open with > Drivekraft Opener > Change All.";

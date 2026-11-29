@@ -200,6 +200,32 @@ public final class SessionManager {
     // ------------------------------------------------------------------------------- server lifecycle
 
     public static void onServerStarted(ServerHandle server) {
+        startSession(server);
+        // a world gets its .drivekraft file right away (taken with saving paused, like an auto-save)
+        Path root = server.worldRoot().toAbsolutePath().normalize();
+        String key = autoKey(root);
+        String name = server.levelName();
+        if (com.drivekraft.tools.AutoArchive.enabled() && !com.drivekraft.tools.AutoArchive.exists(key, name)) {
+            server.saveAll();
+            Runnable restore = server.freezeSaving();
+            CompletableFuture.runAsync(() -> {
+                try {
+                    com.drivekraft.tools.AutoArchive.write(key, root, name);
+                } finally {
+                    server.execute(restore);
+                }
+            }, Drivekraft.io());
+        }
+    }
+
+    /** Identifies the running world for its automatic .drivekraft copy (stable across temporary copies). */
+    private static String autoKey(Path root) {
+        SessionRecord r = current;
+        if (r != null && r.manifest != null && samePath(root, r.worldDir())) return "id:" + r.manifest.id;
+        return root.toString();
+    }
+
+    private static void startSession(ServerHandle server) {
         Path root = server.worldRoot().toAbsolutePath().normalize();
         SessionRecord r = current;
         if (r != null) {
@@ -233,7 +259,11 @@ public final class SessionManager {
         }
     }
 
-    public static void onServerStopped(Object serverId) {
+    public static void onServerStopped(ServerHandle server) {
+        // refresh the world's .drivekraft file (the world is closed now, so the files are stable)
+        Path stoppedRoot = server.worldRoot().toAbsolutePath().normalize();
+        com.drivekraft.tools.AutoArchive.write(autoKey(stoppedRoot), stoppedRoot, server.levelName());
+        Object serverId = server.id();
         SessionRecord r = current;
         if (r == null || currentServer != serverId) return;
         UsbDrive drive = currentDrive;

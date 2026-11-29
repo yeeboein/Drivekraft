@@ -66,6 +66,7 @@ public class DrivekraftClient implements ClientModInitializer {
         Platform.set(new McPlatform());
         DrivekraftConfig.get();
         SyncQueue.start();
+        com.drivekraft.opener.FileTypeSetup.autoRegister();
 
         //#if MC >= 1.16.2
         // "Drivekraft Worlds" buttons in the title and world selection screens
@@ -76,7 +77,7 @@ public class DrivekraftClient implements ClientModInitializer {
             if (server instanceof IntegratedServer) SessionManager.onServerStarted(new McServer(server));
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            if (server instanceof IntegratedServer) SessionManager.onServerStopped(server);
+            if (server instanceof IntegratedServer) SessionManager.onServerStopped(new McServer(server));
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> SessionManager.onServerTick(new McServer(server)));
 
@@ -118,12 +119,53 @@ public class DrivekraftClient implements ClientModInitializer {
                     .dimensions(rfits ? rx : width - 106, rfits ? 22 : 2, rfits ? rw : 100, rfits ? 20 : 18)
                     .tooltip(Widgets.tip(Txt.tr("drivekraft.button.convert.tip")))
                     .build());
+            drivekraft$playFromUsbButton(screen);
         } else if (screen instanceof TitleScreen) {
+            // first start: ask whether Singleplayer should open Drivekraft Worlds
+            if ("ask".equals(DrivekraftConfig.get().singleplayer) && !askedStartChoice) {
+                askedStartChoice = true;
+                MinecraftClient.getInstance().execute(() -> Nav.open(new net.minecraft.client.gui.screen.ConfirmScreen(yes -> {
+                    DrivekraftConfig cfg = DrivekraftConfig.get();
+                    cfg.singleplayer = yes ? "drivekraft" : "vanilla";
+                    cfg.save();
+                    Nav.open(new TitleScreen());
+                }, Txt.tr("drivekraft.start.title"), Txt.tr("drivekraft.start.question"),
+                        Txt.tr("drivekraft.start.yes"), Txt.tr("drivekraft.start.no"))));
+            }
             // Shortcut left of "Singleplayer" - vanilla skips the world list when there are no local worlds,
             // so this is the way in for people who keep all their worlds on USB.
             add.accept(new IconButton(width / 2 - 124, height / 4 + 48, Txt.tr("drivekraft.button.open_menu"),
                     b -> Nav.open(new DrivekraftWorldsScreen(screen))));
         }
+    }
+
+    private static boolean askedStartChoice;
+
+    /**
+     * When a USB world is selected in the vanilla list, the vanilla Play button (which only knows worlds on this
+     * computer) is swapped for "Play from USB" in the same place.
+     */
+    private static void drivekraft$playFromUsbButton(Screen screen) {
+        ButtonWidget vanillaPlay = null;
+        WorldListWidget list = null;
+        for (var child : screen.children()) {
+            if (child instanceof ButtonWidget b && b.getMessage().getString().equals(net.minecraft.world.level.storage.LevelSummary.SELECT_WORLD_TEXT.getString())) vanillaPlay = b;
+            if (child instanceof WorldListWidget wl) list = wl;
+        }
+        if (vanillaPlay == null || list == null) return;
+        ButtonWidget play = vanillaPlay;
+        WorldListWidget worlds = list;
+        ButtonWidget usbPlay = Widgets.builder(Txt.tr("drivekraft.button.play_usb"), b -> {
+            if (Nav.selected(worlds) instanceof com.drivekraft.gui.UsbListEntries.Row row) row.play();
+        }).dimensions(play.getX(), play.getY(), play.getWidth(), play.getHeight()).build();
+        usbPlay.visible = false;
+        Screens.getButtons(screen).add(usbPlay);
+        ScreenEvents.afterTick(screen).register(s -> {
+            boolean usb = Nav.selected(worlds) instanceof com.drivekraft.gui.UsbListEntries.Row;
+            usbPlay.visible = usb;
+            play.visible = !usb;
+            usbPlay.setPosition(play.getX(), play.getY());
+        });
     }
 
     private void clientTick(MinecraftClient client) {

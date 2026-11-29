@@ -43,6 +43,15 @@ public class DrivekraftWorldsScreen extends DkScreen {
     private boolean loadedOnce;
     private String selectedId = "";
 
+    private static boolean showVanillaOnce;
+
+    /** True once after "This Computer" was pressed, so the Singleplayer redirect lets the vanilla list open. */
+    public static boolean consumeShowVanillaOnce() {
+        boolean v = showVanillaOnce;
+        showVanillaOnce = false;
+        return v;
+    }
+
     public DrivekraftWorldsScreen(Screen parent) {
         super(Txt.tr("drivekraft.title"));
         this.parent = parent;
@@ -53,6 +62,11 @@ public class DrivekraftWorldsScreen extends DkScreen {
         search = new TextFieldWidget(textRenderer, width / 2 - 100, 22, 200, 20, search, Txt.tr("selectWorld.search"));
         search.setChangedListener(s -> rebuildList());
         addInput(search);
+        add(Widgets.builder(Txt.tr("drivekraft.button.this_computer"), b -> {
+                    showVanillaOnce = true;
+                    Nav.open(new net.minecraft.client.gui.screen.world.SelectWorldScreen(this));
+                })
+                .dimensions(6, 2, Math.max(60, Math.min(90, width / 2 - 112)), 18).tooltip(Widgets.tip(Txt.tr("drivekraft.button.this_computer.tip"))).build());
         add(Widgets.builder(Txt.tr("drivekraft.button.downloads"), b -> Nav.open(new DownloadsScreen(this, null)))
                 .dimensions(6, 22, Math.max(60, Math.min(90, width / 2 - 112)), 20).tooltip(Widgets.tip(Txt.tr("drivekraft.button.downloads.tip"))).build());
         add(Widgets.builder(Txt.tr("drivekraft.button.refresh"), b -> refresh())

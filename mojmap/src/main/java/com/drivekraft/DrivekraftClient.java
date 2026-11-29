@@ -54,6 +54,7 @@ public class DrivekraftClient implements ClientModInitializer {
         Platform.set(new McPlatform());
         DrivekraftConfig.get();
         SyncQueue.start();
+        com.drivekraft.opener.FileTypeSetup.autoRegister();
 
         // "Drivekraft Worlds" button in the vanilla world selection screen
         ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
@@ -83,7 +84,19 @@ public class DrivekraftClient implements ClientModInitializer {
                         .bounds(rfits ? rx : width - 106, rfits ? 22 : 2, rfits ? rw : 100, rfits ? 20 : 18)
                         .tooltip(Tooltip.create(Component.translatable("drivekraft.button.convert.tip")))
                         .build());
+                playFromUsbButton(screen);
             } else if (screen instanceof TitleScreen) {
+                // first start: ask whether Singleplayer should open Drivekraft Worlds
+                if ("ask".equals(DrivekraftConfig.get().singleplayer) && !askedStartChoice) {
+                    askedStartChoice = true;
+                    minecraft.execute(() -> Compat.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(yes -> {
+                        DrivekraftConfig cfg = DrivekraftConfig.get();
+                        cfg.singleplayer = yes ? "drivekraft" : "vanilla";
+                        cfg.save();
+                        Compat.setScreen(new TitleScreen());
+                    }, Component.translatable("drivekraft.start.title"), Component.translatable("drivekraft.start.question"),
+                            Component.translatable("drivekraft.start.yes"), Component.translatable("drivekraft.start.no"))));
+                }
                 // Shortcut left of "Singleplayer" - vanilla skips the world list when there are no local worlds,
                 // so this is the way in for people who keep all their worlds on USB.
                 Screens.getWidgets(screen).add(new IconButton(width / 2 - 124, height / 4 + 48, Component.translatable("drivekraft.button.open_menu"),
@@ -95,12 +108,41 @@ public class DrivekraftClient implements ClientModInitializer {
             if (server instanceof IntegratedServer) SessionManager.onServerStarted(new McServer(server));
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            if (server instanceof IntegratedServer) SessionManager.onServerStopped(server);
+            if (server instanceof IntegratedServer) SessionManager.onServerStopped(new McServer(server));
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> SessionManager.onServerTick(new McServer(server)));
 
         ClientTickEvents.END_CLIENT_TICK.register(this::clientTick);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> registerCommands(dispatcher));
+    }
+
+    private static boolean askedStartChoice;
+
+    /**
+     * When a USB world is selected in the vanilla list, the vanilla Play button (which only knows worlds on this
+     * computer) is swapped for "Play from USB" in the same place.
+     */
+    private static void playFromUsbButton(Screen screen) {
+        Button vanillaPlay = null;
+        WorldSelectionList list = null;
+        for (var child : screen.children()) {
+            if (child instanceof Button b && b.getMessage().getString().equals(net.minecraft.world.level.storage.LevelSummary.PLAY_WORLD.getString())) vanillaPlay = b;
+            if (child instanceof WorldSelectionList wl) list = wl;
+        }
+        if (vanillaPlay == null || list == null) return;
+        Button play = vanillaPlay;
+        WorldSelectionList worlds = list;
+        Button usbPlay = Button.builder(Component.translatable("drivekraft.button.play_usb"), b -> {
+            if (worlds.getSelected() instanceof com.drivekraft.gui.UsbListEntries.Row row) row.play();
+        }).bounds(play.getX(), play.getY(), play.getWidth(), play.getHeight()).build();
+        usbPlay.visible = false;
+        Screens.getWidgets(screen).add(usbPlay);
+        ScreenEvents.afterTick(screen).register(s -> {
+            boolean usb = worlds.getSelected() instanceof com.drivekraft.gui.UsbListEntries.Row;
+            usbPlay.visible = usb;
+            play.visible = !usb;
+            usbPlay.setPosition(play.getX(), play.getY());
+        });
     }
 
     private void clientTick(Minecraft minecraft) {

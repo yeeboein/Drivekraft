@@ -47,6 +47,15 @@ public class DrivekraftWorldsScreen extends Screen {
     private boolean loadedOnce;
     private String selectedId = "";
 
+    private static boolean showVanillaOnce;
+
+    /** True once after "This Computer" was pressed, so the Singleplayer redirect lets the vanilla list open. */
+    public static boolean consumeShowVanillaOnce() {
+        boolean v = showVanillaOnce;
+        showVanillaOnce = false;
+        return v;
+    }
+
     public DrivekraftWorldsScreen(Screen parent) {
         super(Component.translatable("drivekraft.title"));
         this.parent = parent;
@@ -57,6 +66,11 @@ public class DrivekraftWorldsScreen extends Screen {
         search = new EditBox(font, width / 2 - 100, 22, 200, 20, search, Component.translatable("selectWorld.search"));
         search.setResponder(s -> rebuildList());
         addWidget(search);
+        addRenderableWidget(Button.builder(Component.translatable("drivekraft.button.this_computer"), b -> {
+                    showVanillaOnce = true;
+                    Compat.setScreen(new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(this));
+                })
+                .bounds(6, 2, Math.max(60, Math.min(90, width / 2 - 112)), 18).tooltip(Tooltip.create(Component.translatable("drivekraft.button.this_computer.tip"))).build());
         addRenderableWidget(Button.builder(Component.translatable("drivekraft.button.downloads"), b -> Compat.setScreen(new DownloadsScreen(this, null)))
                 .bounds(6, 22, Math.max(60, Math.min(90, width / 2 - 112)), 20).tooltip(Tooltip.create(Component.translatable("drivekraft.button.downloads.tip"))).build());
         addRenderableWidget(Button.builder(Component.translatable("drivekraft.button.refresh"), b -> refresh())

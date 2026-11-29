@@ -70,10 +70,13 @@ public class DrivekraftSettingsScreen extends DkScreen {
                 .build(r, y, 150, 20, Txt.tr("drivekraft.settings.backup_on_open"), (b, v) -> cfg.backupOnOpen = v));
         y += 22;
         add(CycleButton.onOff(cfg.ejectReminder)
-                .build(l, y, 150, 20, Txt.tr("drivekraft.settings.eject"), (b, v) -> cfg.ejectReminder = v));
+                .build(l, y, 100, 20, Txt.tr("drivekraft.settings.eject"), (b, v) -> cfg.ejectReminder = v));
         add(CycleButton.onOff(cfg.showAllDrives)
                 .tooltip(v -> Widgets.tip(Txt.tr("drivekraft.settings.all_drives.tip")))
-                .build(r, y, 150, 20, Txt.tr("drivekraft.settings.all_drives"), (b, v) -> cfg.showAllDrives = v));
+                .build(l + 104, y, 100, 20, Txt.tr("drivekraft.settings.all_drives"), (b, v) -> cfg.showAllDrives = v));
+        add(CycleButton.onOff(cfg.autoArchive)
+                .tooltip(v -> Widgets.tip(Txt.tr("drivekraft.settings.auto_file.tip")))
+                .build(l + 208, y, 100, 20, Txt.tr("drivekraft.settings.auto_file"), (b, v) -> cfg.autoArchive = v));
 
         y += 26;
         extraDrives = field(l, y, 308, String.join(";", cfg.extraDrives), "drivekraft.settings.extra_drives.hint");
@@ -92,8 +95,11 @@ public class DrivekraftSettingsScreen extends DkScreen {
         //#endif
         testButton = add(Widgets.builder(Txt.tr("drivekraft.settings.test"), b -> testServer()).dimensions(l + 204, y, 104, 20).build());
         y += 22;
+        add(Widgets.<String>cycle(v -> Txt.tr("drivekraft.settings.singleplayer." + v), cfg.singleplayerOpensDrivekraft() ? "drivekraft" : "vanilla", List.of("vanilla", "drivekraft"))
+                .tooltip(v -> Widgets.tip(Txt.tr("drivekraft.settings.singleplayer.tip")))
+                .build(l, y, 150, 20, Txt.tr("drivekraft.settings.singleplayer"), (b, v) -> cfg.singleplayer = v));
         add(Widgets.builder(Txt.tr("drivekraft.settings.register"), b -> registerFileType())
-                .dimensions(l, y, 308, 20).tooltip(Widgets.tip(Txt.tr("drivekraft.settings.register.tip"))).build());
+                .dimensions(l + 154, y, 154, 20).tooltip(Widgets.tip(Txt.tr("drivekraft.settings.register.tip"))).build());
 
         add(Widgets.builder(Txt.tr("gui.done"), b -> close()).dimensions(width / 2 - 100, height - 26, 200, 20).build());
     }

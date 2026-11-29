@@ -36,6 +36,10 @@ school, or any computer, and keep using the stick for your other files.
 
 ## Features
 
+- **USB worlds right in Singleplayer**: listed under a *Drivekraft Worlds (USB)* heading; select one and press **Play from USB**
+- **Start in Drivekraft**: choose on first start whether Singleplayer opens Drivekraft Worlds
+- **Automatic .drivekraft files**: every world gets an up-to-date `.drivekraft` file, made when it's created and refreshed whenever you leave
+- **Double-click to play**: `.drivekraft` files open with Minecraft and show the Drivekraft icon
 - **Drivekraft Worlds menu**: every world on your plugged-in USB drives in a Minecraft-style list
   (icon next to *Singleplayer*, or *Singleplayer → Drivekraft Worlds*)
 - **Play from USB** (straight off the stick) or **Save to USB** (play on the PC, auto-saved back to the stick), per world

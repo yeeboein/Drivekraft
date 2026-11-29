@@ -22,6 +22,10 @@ Playing a different Minecraft version? Each one has its own release: see [all re
 
 ## ✨ Features
 
+- **USB worlds right in Singleplayer**: listed under a *Drivekraft Worlds (USB)* heading; select one and press **Play from USB**
+- **Start in Drivekraft**: on first start you choose whether Singleplayer opens Drivekraft Worlds (change it any time in Settings)
+- **Automatic .drivekraft files**: every world gets an up-to-date `.drivekraft` file in `Downloads/Drivekraft Worlds`, made when it's created and refreshed whenever you leave
+- **Double-click to play**: `.drivekraft` files open with Minecraft and show the Drivekraft icon, set up automatically
 - **Drivekraft Worlds menu**: every world on your plugged-in USB drives, in a Minecraft-style list (icon next to *Singleplayer*, or *Singleplayer → Drivekraft Worlds*)
 - **Play from USB** (straight off the stick) or **Save to USB** (play on the PC, auto-saved back to the stick), chosen per world
 - **Your other files stay safe**: Drivekraft only uses its own `Drivekraft/` folder, always leaves free space, and you can cap its size

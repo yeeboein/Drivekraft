@@ -16,6 +16,10 @@ are saved only to your server. If you play offline, they upload by themselves on
 
 | | |
 |---|---|
+| **USB worlds right in Singleplayer** | Your USB worlds are listed in the normal Singleplayer list under a *Drivekraft Worlds (USB)* heading (even if you have no worlds on the computer). Select one and press **Play from USB** |
+| **Start in Drivekraft** | The first time you start the game, Drivekraft asks whether **Singleplayer** should open Drivekraft Worlds. Change it any time in Settings; *This Computer* always gets you to the normal list |
+| **Automatic .drivekraft files** | Every world you play gets an up-to-date `.drivekraft` file in `Downloads/Drivekraft Worlds`: made when the world is created and refreshed every time you leave it. Turn it off with *Auto File* in Settings |
+| **Double-click to play** | `.drivekraft` files open with Minecraft by default and show the Drivekraft icon: set up automatically on first start (your user only, no admin rights) |
 | **Drivekraft Worlds menu** | A button in *Singleplayer → Select World* (and an icon next to *Singleplayer* on the title screen) opens a Minecraft-style list of every world on your USB drives, unsaved worlds, and your server's worlds |
 | **Two play modes** (per world) | **Play from USB**: the world is read and written straight on the drive, and nothing is left on the computer. **Save to USB**: the world runs from a local copy (faster, and survives a wobbly plug) and is saved back to the drive every few minutes and when you leave |
 | **Only uses its own folder** | Drivekraft only writes inside `Drivekraft/` on the drive and never touches your other files. It always leaves free space (256 MB by default), and you can cap its total size |
@@ -72,7 +76,7 @@ backup on open · unplug reminder · show all drives (Windows USB SSDs that repo
 
 ### Double-click `.drivekraft` files
 
-Open **Drivekraft Worlds → Settings → Register .drivekraft Files** once. This works on Windows (only for your user,
+This happens **automatically** the first time you start the game with Drivekraft (and again after updates): `.drivekraft` files get the Drivekraft icon and open with Minecraft. You can also redo it with **Drivekraft Worlds → Settings → Register .drivekraft Files**, or turn it off with `"autoRegisterFileType": false` in `.minecraft/drivekraft/config.json`. This works on Windows (only for your user,
 no admin needed), Linux (freedesktop MIME + `.desktop`) and macOS (it creates `~/Applications/Drivekraft Opener.app`.
 To finish, right-click a file → *Get Info* → *Open with* → *Change All*).
 

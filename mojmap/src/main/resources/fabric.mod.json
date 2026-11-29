@@ -14,6 +14,7 @@
   "entrypoints": {
     "client": ["com.drivekraft.DrivekraftClient"]
   },
+  "mixins": ["drivekraft.mixins.json"],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "${mc_range}",

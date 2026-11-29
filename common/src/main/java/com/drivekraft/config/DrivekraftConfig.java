@@ -30,6 +30,21 @@ public class DrivekraftConfig {
     public boolean backupOnOpen = false;
     /** Windows: also list fixed drives other than C: (for USB hard drives that report as "fixed"). */
     public boolean showAllDrives = false;
+    /** What the Singleplayer button opens: "ask" (not decided yet), "vanilla" or "drivekraft". */
+    public String singleplayer = "ask";
+    /** Make .drivekraft files open with Minecraft (with the Drivekraft icon) automatically. */
+    public boolean autoRegisterFileType = true;
+    /** Drivekraft version that last registered the file type (re-registered after updates). */
+    public String fileTypeRegisteredFor = "";
+    /** Keep an up-to-date .drivekraft copy of every world in Downloads/Drivekraft Worlds. */
+    public boolean autoArchive = true;
+    /** Show your USB worlds in the normal Singleplayer world list too. */
+    public boolean usbWorldsInSingleplayer = true;
+
+    public boolean singleplayerOpensDrivekraft() {
+        return "drivekraft".equals(singleplayer);
+    }
+
     /** Show a reminder that it is safe to unplug the drive after leaving a world. */
     public boolean ejectReminder = true;
 
@@ -67,6 +82,7 @@ public class DrivekraftConfig {
                     if (cfg.defaultMode == null) cfg.defaultMode = PlayMode.PLAY_FROM_USB;
                     if (cfg.extraDrives == null) cfg.extraDrives = new ArrayList<>();
                     if (cfg.worldModes == null) cfg.worldModes = new java.util.HashMap<>();
+                    if (cfg.singleplayer == null) cfg.singleplayer = "ask";
                     return cfg;
                 }
             } catch (Exception e) {
