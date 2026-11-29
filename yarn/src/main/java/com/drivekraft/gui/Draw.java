@@ -1,4 +1,5 @@
 package com.drivekraft.gui;
+//#if MC >= 1.20
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
@@ -36,3 +37,4 @@ public final class Draw {
         //#endif
     }
 }
+//#endif

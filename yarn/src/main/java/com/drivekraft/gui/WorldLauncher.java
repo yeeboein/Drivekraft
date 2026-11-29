@@ -3,7 +3,9 @@ package com.drivekraft.gui;
 import com.drivekraft.config.PlayMode;
 import com.drivekraft.session.SessionManager;
 import com.drivekraft.mc.Toasts;
+//#if MC >= 1.19
 import net.minecraft.server.integrated.IntegratedServerLoader;
+//#endif
 import net.minecraft.world.level.storage.LevelStorage;
 import com.drivekraft.world.WorldIndex;
 import com.drivekraft.world.WorldRef;
@@ -22,22 +24,22 @@ public final class WorldLauncher {
     public static void play(Screen parent, WorldRef world) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (world.kind == WorldRef.Kind.UNSYNCED) {
-            TaskScreen.run(parent, Text.translatable("drivekraft.task.retry_save"), p -> {
+            TaskScreen.run(parent, Txt.tr("drivekraft.task.retry_save"), p -> {
                 SessionManager.writeBack(world.record, p, true);
                 return null;
             }, r -> {
-                Toasts.info(Text.translatable("drivekraft.toast.saved.title"), Text.translatable("drivekraft.toast.retry_ok", world.name));
-                client.setScreen(parent);
+                Toasts.info(Txt.tr("drivekraft.toast.saved.title"), Txt.tr("drivekraft.toast.retry_ok", world.name));
+                Nav.open(parent);
             });
             return;
         }
         if (world.drive != null && !world.drive.present()) {
-            client.setScreen(new NoticeScreen(() -> client.setScreen(parent), Text.translatable("drivekraft.error.title"),
-                    Text.translatable("drivekraft.error.drive_missing", world.drive.label())));
+            Nav.open(new NoticeScreen(() -> Nav.open(parent), Txt.tr("drivekraft.error.title"),
+                    Txt.tr("drivekraft.error.drive_missing", world.drive.label())));
             return;
         }
         PlayMode mode = world.mode();
-        TaskScreen.run(parent, Text.translatable("drivekraft.task.opening", world.name),
+        TaskScreen.run(parent, Txt.tr("drivekraft.task.opening", world.name),
                 p -> SessionManager.prepare(world, mode, p),
                 prepared -> launch(prepared, parent));
     }
@@ -50,10 +52,21 @@ public final class WorldLauncher {
         //#if MC >= 1.20.3
         new IntegratedServerLoader(client, storage).start(p.record().folderName, () -> {
             SessionManager.cancelLaunch(p.record());
-            client.setScreen(parent);
+            Nav.open(parent);
         });
-        //#else
+        //#elif MC >= 1.19
         new IntegratedServerLoader(client, storage).start(parent, p.record().folderName);
+        //#else
+        // No world loader for a custom folder before 1.19: briefly swap the client's own world storage.
+        // The session is opened right away, so the original storage can be put back immediately after.
+        com.drivekraft.mixin.MinecraftClientAccessor acc = (com.drivekraft.mixin.MinecraftClientAccessor) client;
+        LevelStorage original = client.getLevelStorage();
+        acc.drivekraft$setLevelStorage(storage);
+        try {
+            client.startIntegratedServer(p.record().folderName);
+        } finally {
+            acc.drivekraft$setLevelStorage(original);
+        }
         //#endif
     }
 
@@ -62,8 +75,8 @@ public final class WorldLauncher {
         MinecraftClient client = MinecraftClient.getInstance();
         Optional<WorldRef> ref = WorldIndex.forArchive(file);
         if (ref.isEmpty()) {
-            client.setScreen(new NoticeScreen(() -> client.setScreen(parent), Text.translatable("drivekraft.error.title"),
-                    Text.translatable("drivekraft.error.not_a_world", file.getFileName().toString())));
+            Nav.open(new NoticeScreen(() -> Nav.open(parent), Txt.tr("drivekraft.error.title"),
+                    Txt.tr("drivekraft.error.not_a_world", file.getFileName().toString())));
             return;
         }
         play(parent, ref.get());

@@ -40,7 +40,7 @@ public final class DrivekraftArchive {
             zip.write(m.toJson().getBytes(StandardCharsets.UTF_8));
             zip.closeEntry();
             Path icon = worldDir.resolve("icon.png");
-            if (Files.isRegularFile(icon)) {
+            if (Files.isRegularFile(icon, LinkOption.NOFOLLOW_LINKS)) {
                 zip.putNextEntry(new ZipEntry(ICON));
                 Files.copy(icon, zip);
                 zip.closeEntry();
@@ -56,7 +56,8 @@ public final class DrivekraftArchive {
 
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                    if (FileUtil.skip(file)) return FileVisitResult.CONTINUE;
+                    // only real files: a symlink in a world folder must never pull other files into the archive
+                    if (FileUtil.skip(file) || !attrs.isRegularFile() || attrs.isSymbolicLink()) return FileVisitResult.CONTINUE;
                     String rel = worldDir.relativize(file).toString().replace('\\', '/');
                     ZipEntry e = new ZipEntry("world/" + rel);
                     e.setTime(attrs.lastModifiedTime().toMillis());
@@ -81,7 +82,8 @@ public final class DrivekraftArchive {
             ZipEntry e = zip.getEntry(WorldManifest.FILE);
             if (e == null) return null;
             try (InputStream in = zip.getInputStream(e)) {
-                return WorldManifest.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+                byte[] data = in.readNBytes(256 * 1024); // a manifest is a few hundred bytes
+                return WorldManifest.fromJson(new String(data, StandardCharsets.UTF_8));
             }
         } catch (Exception e) {
             return null;
@@ -100,14 +102,23 @@ public final class DrivekraftArchive {
         }
     }
 
+    /** Safety limits for archives from other people. */
+    static final int MAX_ENTRIES = 200_000;
+    static final long MAX_BYTES = 64L * 1024 * 1024 * 1024;
+
     /**
      * Unpacks the world into {@code destParent/folderName}. Returns the world folder.
-     * Entries that would escape the destination are rejected.
+     * Entries that would escape the destination are rejected, and unpacking stops before an archive
+     * (for example a "zip bomb") could fill the disk.
      */
     public static Path unpack(Path file, Path destParent, String folderName, LongConsumer progress) throws IOException {
         Path worldDir = destParent.resolve(folderName).normalize();
+        if (!worldDir.startsWith(destParent.normalize())) throw new IOException("Bad world folder name");
         FileUtil.deleteTree(worldDir);
         Files.createDirectories(worldDir);
+        long reserve = Math.max(0, com.drivekraft.config.DrivekraftConfig.get().reserveFreeMb) * 1024L * 1024L;
+        long budget = Math.min(MAX_BYTES, worldDir.toFile().getUsableSpace() - reserve);
+        int entries = 0;
         long done = 0;
         boolean sawLevel = false;
         try (ZipInputStream zip = new ZipInputStream(new BufferedInputStream(Files.newInputStream(file), 1 << 16))) {
@@ -123,16 +134,34 @@ public final class DrivekraftArchive {
                     Files.createDirectories(target);
                     continue;
                 }
+                if (++entries > MAX_ENTRIES) throw new IOException("Archive has too many files");
                 Files.createDirectories(target.getParent());
-                Files.copy(zip, target, StandardCopyOption.REPLACE_EXISTING);
+                done += copyLimited(zip, target, budget - done);
                 if (e.getTime() > 0) Files.setLastModifiedTime(target, java.nio.file.attribute.FileTime.fromMillis(e.getTime()));
                 if (rel.equals("level.dat")) sawLevel = true;
-                done += Files.size(target);
                 if (progress != null) progress.accept(done);
             }
         }
         if (!sawLevel) throw new IOException("Archive does not contain a world (level.dat missing)");
         return worldDir;
+    }
+
+    /** Copies one entry, refusing to write more than {@code allowed} bytes. Returns the bytes written. */
+    private static long copyLimited(InputStream in, Path target, long allowed) throws IOException {
+        long n = 0;
+        byte[] buf = new byte[1 << 16];
+        try (OutputStream out = Files.newOutputStream(target)) {
+            int r;
+            while ((r = in.read(buf)) > 0) {
+                n += r;
+                if (n > allowed) throw new IOException("Not enough space to unpack this world (or the archive is damaged)");
+                out.write(buf, 0, r);
+            }
+        } catch (IOException e) {
+            Files.deleteIfExists(target);
+            throw e;
+        }
+        return n;
     }
 
     /** Reads every entry (checking CRCs) and makes sure the world data is there. Returns a report line. */

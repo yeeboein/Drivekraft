@@ -1,7 +1,5 @@
 package com.drivekraft.gui;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.util.Identifier;
 
@@ -10,27 +8,31 @@ public class IconButton extends ButtonWidget {
     private static final Identifier ICON = Ids.of("drivekraft", "icon.png");
 
     public IconButton(int x, int y, net.minecraft.text.Text narration, PressAction onPress) {
-        super(x, y, 20, 20, net.minecraft.text.Text.empty(), onPress, s -> narration.copy());
-        setTooltip(Tooltip.of(narration));
+        //#if MC >= 1.19.3
+        super(x, y, 20, 20, Txt.empty(), onPress, s -> narration.copy());
+        //#else
+        super(x, y, 20, 20, Txt.empty(), onPress);
+        //#endif
+        Widgets.setTooltip(this, Widgets.tip(narration));
     }
 
     //#if MC >= 1.21.11
     @Override
-    protected void drawIcon(DrawContext context, int mouseX, int mouseY, float delta) {
+    protected void drawIcon(GuiCtx context, int mouseX, int mouseY, float delta) {
         drawButton(context);
-        Draw.texture(context, ICON, getX() + 2, getY() + 2, 16);
+        new Gfx(context).texture(ICON, Widgets.x(this) + 2, Widgets.y(this) + 2, 16);
     }
     //#elif MC >= 1.20.3
     @Override
-    protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+    protected void renderWidget(GuiCtx context, int mouseX, int mouseY, float delta) {
         super.renderWidget(context, mouseX, mouseY, delta);
-        Draw.texture(context, ICON, getX() + 2, getY() + 2, 16);
+        new Gfx(context).texture(ICON, Widgets.x(this) + 2, Widgets.y(this) + 2, 16);
     }
     //#else
     @Override
-    public void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderButton(GuiCtx context, int mouseX, int mouseY, float delta) {
         super.renderButton(context, mouseX, mouseY, delta);
-        Draw.texture(context, ICON, getX() + 2, getY() + 2, 16);
+        new Gfx(context).texture(ICON, Widgets.x(this) + 2, Widgets.y(this) + 2, 16);
     }
     //#endif
 }

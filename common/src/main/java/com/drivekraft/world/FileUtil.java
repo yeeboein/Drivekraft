@@ -61,9 +61,10 @@ public final class FileUtil {
 
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                if (!skip(file)) {
+                // never follow links: a world folder must not smuggle in files from elsewhere on the computer
+                if (!skip(file) && attrs.isRegularFile() && !attrs.isSymbolicLink()) {
                     Files.copy(file, to.resolve(from.relativize(file).toString()),
-                            StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+                            StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES, LinkOption.NOFOLLOW_LINKS);
                     done[0] += attrs.size();
                     if (progress != null) progress.accept(done[0]);
                 }
@@ -126,13 +127,25 @@ public final class FileUtil {
         }
     }
 
-    /** Makes a string safe to use as a file or folder name on every OS. */
+    /** Makes a string safe to use as a file or folder name on every OS (and in shells or dialogs). */
     public static String safeName(String name) {
-        String s = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+        String s = name.replaceAll("[^\\p{L}\\p{N} ._()+-]", "_").replace("..", "_").trim();
         while (s.endsWith(".")) s = s.substring(0, s.length() - 1);
         if (s.isEmpty()) s = "World";
         if (s.length() > 64) s = s.substring(0, 64);
+        // names Windows refuses to create
+        if (s.matches("(?i)(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(\\..*)?")) s = "_" + s;
         return s;
+    }
+
+    /** Restricts a file to its owner (macOS/Linux); used for files holding the server token. */
+    public static void restrictToOwner(Path file) {
+        try {
+            if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+                Files.setPosixFilePermissions(file, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+            }
+        } catch (IOException | UnsupportedOperationException ignored) {
+        }
     }
 
     /** Returns a child of {@code dir} named {@code base}, adding " (2)", " (3)"... if it is taken. */

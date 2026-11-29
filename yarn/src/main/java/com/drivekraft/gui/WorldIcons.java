@@ -23,7 +23,7 @@ public class WorldIcons {
         byte[] png = loader.get();
         if (png != null) {
             try {
-                NativeImage image = NativeImage.read(png);
+                NativeImage image = NativeImage.read(new java.io.ByteArrayInputStream(png));
                 if (image.getWidth() == 64 && image.getHeight() == 64) {
                     id = Ids.of("drivekraft", "world_icon/" + (counter++));
                     Identifier name = id;

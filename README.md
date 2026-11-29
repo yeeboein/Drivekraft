@@ -2,7 +2,7 @@
 
 **[⬇ Download page](https://yeeboein.github.io/Drivekraft/)** · [Latest release](https://github.com/yeeboein/Drivekraft/releases/latest)
 
-**Play your Minecraft worlds from a USB drive.** Drivekraft is a Fabric mod for **Minecraft 26.3** and **1.21–1.21.1** that adds a
+**Play your Minecraft worlds from a USB drive.** Drivekraft is a Fabric mod for **Minecraft 1.21.11, 26.1, 26.2 and 26.3** that adds a
 **Drivekraft Worlds** menu to the world selection screen. It shows every world on your plugged-in USB drives.
 You can play a world straight off the stick, or play it on the computer and save it back to the stick
 afterwards. Worlds can also be packed into a single **`.drivekraft` file**: double-click it and the world opens in Minecraft.
@@ -57,13 +57,15 @@ backup on open · unplug reminder · show all drives (Windows USB SSDs that repo
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version and put
    [Fabric API](https://modrinth.com/mod/fabric-api) for that version in your `mods` folder.
-2. Download the jar for your version from the [latest release](https://github.com/yeeboein/Drivekraft/releases/latest)
+2. Download the jar for your version. Every Minecraft version has its own [release](https://github.com/yeeboein/Drivekraft/releases)
    and put it in `.minecraft/mods`:
 
-   | Minecraft | File |
+   | Minecraft | Release |
    |---|---|
-   | 26.3 | `drivekraft-mc26.3.jar` |
-   | 1.21 – 1.21.1 | `drivekraft-mc1.21.1.jar` |
+   | 26.3 | [`drivekraft-mc26.3.jar`](https://github.com/yeeboein/Drivekraft/releases/tag/mc-26.3) |
+   | 26.2 | [`drivekraft-mc26.2.jar`](https://github.com/yeeboein/Drivekraft/releases/tag/mc-26.2) |
+   | 26.1 – 26.1.2 | [`drivekraft-mc26.1.jar`](https://github.com/yeeboein/Drivekraft/releases/tag/mc-26.1) |
+   | 1.21.11 | [`drivekraft-mc1.21.11.jar`](https://github.com/yeeboein/Drivekraft/releases/tag/mc-1.21.11) |
 
 3. Start the game and click the Drivekraft icon to the left of **Singleplayer**, or go to **Singleplayer** and click
    **Drivekraft Worlds** (top left).
@@ -165,12 +167,34 @@ This builds one jar per Minecraft version and collects them in `build/libs/`. To
 | Folder | What's in it |
 |---|---|
 | `common/` | Everything that doesn't depend on the Minecraft version: drives, `.drivekraft` files, backups, sessions, server sync, the double-click opener |
-| `versions/26.3/` | Screens and game hooks for Minecraft 26.x (Mojang's official names, no remapping) |
-| `versions/1.21.1/` | Screens and game hooks for Minecraft 1.21–1.21.1 (Yarn names) |
+| `yarn/` | Screens and game hooks for Minecraft 1.21.11 (Yarn names). It still carries `//#if MC >= ...` markers that build back to 1.16 if older versions are ever re-added |
+| `mojmap/` | Screens and game hooks for Minecraft 26.x (Mojang's official names, no remapping), shared by the 26.1, 26.2 and 26.3 builds |
+| `versions/<mc>/` | One folder per Minecraft version: its Minecraft, mappings and Fabric API versions and the versions the jar accepts. Each becomes its own jar and its own GitHub release |
+| `gradle/preprocess.gradle` | The tiny preprocessor that turns `yarn/` into source for one Minecraft version |
 | `server/` | The optional self-hosted sync server |
 
-To add another Minecraft version, copy the closest `versions/<mc>/` folder, change its `gradle.properties`, and fix whatever
-the compiler reports. The shared code talks to Minecraft only through `common/.../platform/Platform.java`.
+Version markers look like this, and are resolved per build:
+
+```java
+//#if MC >= 1.21.2
+CreateWorldScreen.show(client, this);
+//#else
+CreateWorldScreen.create(client, this);
+//#endif
+```
+
+Version-specific type names are written as placeholders that the build replaces: `GuiCtx` (what screens draw with),
+`GuiTip` (tooltip type) and `GuiWidget` (base widget class).
+
+## Security
+
+- **Your other files are never touched.** Drivekraft only writes inside its own `Drivekraft/` folder on a drive and never fills a drive (it keeps free space in reserve).
+- **World files from other people are handled defensively:** archives can't write outside their folder (zip-slip protection), unpacking stops before a "zip bomb" could fill your disk, and symlinks are never followed when copying, packing or uploading, so a world can't pull in files from elsewhere on your computer.
+- **Your server token** is stored only in `.minecraft/drivekraft/config.json` (readable only by you on macOS/Linux), is never sent over plain `http://` to the internet, and is never forwarded through redirects.
+- **The reference server** requires a 16+ character token, compares it in constant time, blocks an address for 10 minutes after 10 wrong tokens, validates every world id and caps upload sizes. Put it behind HTTPS if it is reachable from the internet.
+- **Double-click registration** only changes your own user's settings (no admin rights) and escapes every path it writes.
+
+Found a security problem? Please open a private security advisory on GitHub instead of a public issue (see `SECURITY.md`).
 
 ## License
 

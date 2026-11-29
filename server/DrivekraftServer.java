@@ -32,6 +32,10 @@ public class DrivekraftServer {
     private static String token;
     private static long maxBytes;
     private static final Object LOCK = new Object();
+    /** Wrong-token attempts per client address: blocked for 10 minutes after 10 failures. */
+    private static final Map<String, long[]> FAILURES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int MAX_FAILURES = 10;
+    private static final long BLOCK_MS = 10 * 60 * 1000;
 
     public static void main(String[] args) throws Exception {
         Map<String, String> opt = new HashMap<>();
@@ -40,8 +44,9 @@ public class DrivekraftServer {
         dir = Paths.get(opt.getOrDefault("dir", env("DRIVEKRAFT_DIR", "drivekraft-data"))).toAbsolutePath();
         token = opt.getOrDefault("token", env("DRIVEKRAFT_TOKEN", ""));
         maxBytes = Long.parseLong(opt.getOrDefault("max-mb", env("DRIVEKRAFT_MAX_MB", "4096"))) * 1024 * 1024;
-        if (token.length() < 8) {
-            System.err.println("Refusing to start without a token of at least 8 characters: --token <secret> (or DRIVEKRAFT_TOKEN)");
+        if (token.length() < 16) {
+            System.err.println("Refusing to start without a token of at least 16 characters: --token <secret> (or DRIVEKRAFT_TOKEN)");
+            System.err.println("Tip: generate one with   openssl rand -hex 24");
             System.exit(1);
         }
         Files.createDirectories(dir);
@@ -59,11 +64,23 @@ public class DrivekraftServer {
 
     private static void handle(HttpExchange ex) throws IOException {
         try (ex) {
+            ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+            ex.getResponseHeaders().set("Cache-Control", "no-store");
+            String client = ex.getRemoteAddress().getAddress().getHostAddress();
+            long now = System.currentTimeMillis();
+            long[] f = FAILURES.get(client);
+            if (f != null && f[0] >= MAX_FAILURES && now - f[1] < BLOCK_MS) {
+                send(ex, 429, "{\"error\":\"too many wrong tokens, try again later\"}");
+                return;
+            }
             String auth = Objects.requireNonNullElse(ex.getRequestHeaders().getFirst("Authorization"), "");
             if (!MessageDigest.isEqual(auth.getBytes(StandardCharsets.UTF_8), ("Bearer " + token).getBytes(StandardCharsets.UTF_8))) {
+                FAILURES.compute(client, (k, v) -> v == null || now - v[1] >= BLOCK_MS ? new long[]{1, now} : new long[]{v[0] + 1, v[1]});
+                if (FAILURES.get(client)[0] == MAX_FAILURES) System.out.println(Instant.now() + " blocking " + client + " for 10 minutes (wrong token)");
                 send(ex, 401, "{\"error\":\"bad token\"}");
                 return;
             }
+            FAILURES.remove(client);
             String path = ex.getRequestURI().getPath();
             String method = ex.getRequestMethod();
             if (path.equals("/api/ping")) {
@@ -139,7 +156,9 @@ public class DrivekraftServer {
 
     private static void upload(HttpExchange ex, String id) throws Exception {
         Map<String, String> query = query(ex.getRequestURI().getRawQuery());
-        String name = query.getOrDefault("name", id);
+        String name = query.getOrDefault("name", id).replaceAll("\\p{Cntrl}", "").trim();
+        if (name.isEmpty()) name = id;
+        if (name.length() > 100) name = name.substring(0, 100);
         Path tmp = dir.resolve(id + ".upload-" + UUID.randomUUID() + ".tmp");
         MessageDigest md = MessageDigest.getInstance("SHA-256");
         long total = 0;

@@ -1,15 +1,9 @@
 name: release
-# Publishes a GitHub release with the mod jar attached.
-# Either push a tag like v1.0.1, or run it from the Actions tab ("Run workflow") and type a version.
+# Publishes one GitHub release per Minecraft version (tags mc-1.21.11, mc-26.1, ...), each with its own jar.
+# Run it from the Actions tab ("Run workflow"). Releases are replaced in place, so download links never change:
+#   https://github.com/<owner>/<repo>/releases/download/mc-<version>/drivekraft-mc<version>.jar
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
-    inputs:
-      version:
-        description: Version tag to create (e.g. v1.0.0)
-        required: true
-        default: v1.1.0
 
 permissions:
   contents: write
@@ -25,21 +19,23 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew build
-      # Fixed file names so download links never change:
-      #   drivekraft-mc<version>.jar for every Minecraft version, drivekraft.jar = newest Minecraft version
-      - run: |
-          cd build/libs
-          for f in drivekraft-*+*.jar; do mc="${f##*+}"; cp "$f" "drivekraft-mc${mc}"; done
-          newest=$(ls drivekraft-mc*.jar | sed 's/drivekraft-mc//; s/\.jar$//' | sort -V | tail -1)
-          cp "drivekraft-mc${newest}.jar" drivekraft.jar
-          ls -la
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ inputs.version || github.ref_name }}
-          target_commitish: ${{ github.sha }}
-          name: Drivekraft ${{ inputs.version || github.ref_name }}
-          body_path: .github/RELEASE_NOTES.md
-          make_latest: true
-          files: |
-            build/libs/*.jar
-            server/DrivekraftServer.java
+      - name: Publish one release per Minecraft version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ver=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          newest=$(ls versions | sort -V | tail -1)
+          for dir in versions/*/; do
+            mc=$(basename "$dir")
+            src=$(ls build/libs/drivekraft-*+"$mc".jar)
+            jar="build/libs/drivekraft-mc${mc}.jar"
+            cp "$src" "$jar"
+            label=$(grep '^mc_label=' "versions/$mc/gradle.properties" | cut -d= -f2-)
+            tag="mc-${mc}"
+            sed -e "s|{{MC}}|${mc}|g" -e "s|{{LABEL}}|${label}|g" -e "s|{{VERSION}}|${ver}|g" .github/RELEASE_NOTES.md > notes.md
+            gh release delete "$tag" --yes --cleanup-tag || true
+            latest=false; [ "$mc" = "$newest" ] && latest=true
+            gh release create "$tag" "$jar" server/DrivekraftServer.java --target "$GITHUB_SHA" \
+              --title "Drivekraft ${ver} for Minecraft ${label}" --notes-file notes.md --latest="$latest"
+          done

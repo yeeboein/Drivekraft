@@ -1,9 +1,14 @@
 package com.drivekraft.mc;
 
+import com.drivekraft.gui.Levels;
+
+import com.drivekraft.gui.Txt;
 import com.drivekraft.platform.Platform;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
+//#if MC >= 1.16.2
 import net.minecraft.nbt.NbtCompound;
+//#endif
 import net.minecraft.nbt.NbtIo;
 //#if MC >= 1.20.3
 import net.minecraft.nbt.NbtSizeTracker;
@@ -24,7 +29,7 @@ public class McPlatform implements Platform {
         Map<String, LevelInfo> out = new HashMap<>();
         try {
             LevelStorage storage = LevelStorage.create(savesDir);
-            for (LevelSummary s : storage.loadSummaries(storage.getLevelList()).join()) {
+            for (LevelSummary s : Levels.summaries(storage)) {
                 out.put(s.getName(), new LevelInfo(s.getDisplayName(), s.getLastPlayed(), s.isHardcore(), s.getVersion().getString()));
             }
         } catch (Exception ignored) {
@@ -36,8 +41,13 @@ public class McPlatform implements Platform {
     public void checkLevelDat(Path levelDat) throws IOException {
         //#if MC >= 1.20.3
         NbtCompound level = NbtIo.readCompressed(levelDat, NbtSizeTracker.ofUnlimitedBytes());
-        //#else
+        //#elif MC >= 1.16.2
         NbtCompound level = NbtIo.readCompressed(levelDat.toFile());
+        //#else
+        net.minecraft.nbt.CompoundTag level;
+        try (java.io.InputStream in = java.nio.file.Files.newInputStream(levelDat)) {
+            level = NbtIo.readCompressed(in);
+        }
         //#endif
         if (!level.contains("Data")) throw new IOException("level.dat has no Data section");
     }
@@ -45,7 +55,11 @@ public class McPlatform implements Platform {
     @Override
     public void renameLevel(Path worldDir, String newName) throws IOException {
         LevelStorage storage = LevelStorage.create(worldDir.getParent());
+        //#if MC >= 1.20
         try (LevelStorage.Session s = storage.createSessionWithoutSymlinkCheck(worldDir.getFileName().toString())) {
+        //#else
+        try (LevelStorage.Session s = storage.createSession(worldDir.getFileName().toString())) {
+        //#endif
             s.save(newName);
         }
     }
@@ -66,8 +80,8 @@ public class McPlatform implements Platform {
 
     @Override
     public void toast(boolean warning, String titleKey, String bodyKey, Object... args) {
-        Text title = Text.translatable(titleKey);
-        Text body = Text.translatable(bodyKey, args);
+        Text title = Txt.tr(titleKey);
+        Text body = Txt.tr(bodyKey, args);
         if (warning) Toasts.warn(title, body);
         else Toasts.info(title, body);
     }

@@ -48,7 +48,7 @@ static String preprocess(String text, String mc, String fileName) {
         def t = line.trim()
         if (t.startsWith('//#if ')) {
             boolean res = evalCondition(t.substring(6), mc)
-            stack.push([active, res])
+            stack.add([active, res])
             active = active && res
             out << '\n'
         } else if (t.startsWith('//#elif ')) {
@@ -66,7 +66,7 @@ static String preprocess(String text, String mc, String fileName) {
             out << '\n'
         } else if (t == '//#endif') {
             if (stack.isEmpty()) throw new GradleException("Unbalanced //#endif in ${fileName}")
-            active = stack.pop()[0]
+            active = stack.remove(stack.size() - 1)[0]
             out << '\n'
         } else {
             out << (active ? line : '') << '\n'
@@ -74,6 +74,24 @@ static String preprocess(String text, String mc, String fileName) {
     }
     if (!stack.isEmpty()) throw new GradleException("Missing //#endif in ${fileName}")
     return out.toString()
+}
+
+// Version dependent type names, written in the source as placeholders.
+static Map<String, String> tokens(String mc) {
+    def ge = { String v -> compareVersions(mc, v) >= 0 }
+    return [
+        // what screens draw with
+        'GuiCtx': ge('1.20') ? 'net.minecraft.client.gui.DrawContext' : 'net.minecraft.client.util.math.MatrixStack',
+        // the base class of buttons and text fields
+        'GuiWidget': ge('1.16.2') ? 'net.minecraft.client.gui.widget.ClickableWidget' : 'net.minecraft.client.gui.widget.AbstractButtonWidget',
+        // what a tooltip is
+        'GuiTip': ge('1.19.3') ? 'net.minecraft.client.gui.tooltip.Tooltip' : 'net.minecraft.text.Text',
+    ]
+}
+
+static String applyTokens(String text, Map<String, String> tokens) {
+    tokens.each { k, v -> text = text.replaceAll(/\b${k}\b/, java.util.regex.Matcher.quoteReplacement(v)) }
+    return text
 }
 
 ext.preprocessSources = { File srcDir, File outDir, String mc ->
@@ -88,7 +106,7 @@ ext.preprocessSources = { File srcDir, File outDir, String mc ->
                 def rel = srcDir.toPath().relativize(f.toPath()).toString()
                 def target = new File(outDir, rel)
                 target.parentFile.mkdirs()
-                target.text = preprocess(f.text, mc, rel)
+                target.text = applyTokens(preprocess(f.text, mc, rel), tokens(mc))
             }
         }
     }

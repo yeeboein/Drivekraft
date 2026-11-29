@@ -6,15 +6,13 @@ import com.drivekraft.opener.FileAssociation;
 import com.drivekraft.remote.RemoteClient;
 import com.drivekraft.remote.SyncQueue;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.NoticeScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.screen.ScreenTexts;
+//#if MC >= 1.16.2
 import net.minecraft.text.OrderedText;
+//#endif
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -26,23 +24,23 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class DrivekraftSettingsScreen extends Screen {
+public class DrivekraftSettingsScreen extends DkScreen {
     private final Screen parent;
     private final DrivekraftConfig cfg = DrivekraftConfig.get();
     private TextFieldWidget extraDrives;
     private TextFieldWidget serverUrl;
     private TextFieldWidget serverToken;
-    private Text serverStatus = Text.empty();
+    private Text serverStatus = Txt.empty();
     private ButtonWidget testButton;
 
     public DrivekraftSettingsScreen(Screen parent) {
-        super(Text.translatable("drivekraft.settings.title"));
+        super(Txt.tr("drivekraft.settings.title"));
         this.parent = parent;
     }
 
     private static Text mb(int v, String zeroKey) {
-        if (v == 0) return Text.translatable(zeroKey);
-        return Text.literal(v >= 1024 ? (v / 1024) + " GB" : v + " MB");
+        if (v == 0) return Txt.tr(zeroKey);
+        return Txt.lit(v >= 1024 ? (v / 1024) + " GB" : v + " MB");
     }
 
     @Override
@@ -51,59 +49,61 @@ public class DrivekraftSettingsScreen extends Screen {
         int r = width / 2 + 4;
         int y = 22;
 
-        addDrawableChild(Widgets.<PlayMode>cycle(m -> Text.translatable(m.translationKey()), cfg.defaultMode, java.util.List.of(PlayMode.values()))
-                .tooltip(m -> Tooltip.of(Text.translatable(m.translationKey() + ".desc")))
-                .build(l, y, 150, 20, Text.translatable("drivekraft.settings.default_mode"), (b, v) -> cfg.defaultMode = v));
-        addDrawableChild(Widgets.<Integer>cycle(v -> v == 0 ? Text.translatable("drivekraft.settings.on_exit") : Text.literal(v + " min"), nearest(cfg.autoSyncMinutes, 0, 1, 2, 5, 10, 15, 30), List.of(0, 1, 2, 5, 10, 15, 30))
-                .tooltip(v -> Tooltip.of(Text.translatable("drivekraft.settings.autosync.tip")))
-                .build(r, y, 150, 20, Text.translatable("drivekraft.settings.autosync"), (b, v) -> cfg.autoSyncMinutes = v));
+        add(Widgets.<PlayMode>cycle(m -> Txt.tr(m.translationKey()), cfg.defaultMode, java.util.List.of(PlayMode.values()))
+                .tooltip(m -> Widgets.tip(Txt.tr(m.translationKey() + ".desc")))
+                .build(l, y, 150, 20, Txt.tr("drivekraft.settings.default_mode"), (b, v) -> cfg.defaultMode = v));
+        add(Widgets.<Integer>cycle(v -> v == 0 ? Txt.tr("drivekraft.settings.on_exit") : Txt.lit(v + " min"), nearest(cfg.autoSyncMinutes, 0, 1, 2, 5, 10, 15, 30), List.of(0, 1, 2, 5, 10, 15, 30))
+                .tooltip(v -> Widgets.tip(Txt.tr("drivekraft.settings.autosync.tip")))
+                .build(r, y, 150, 20, Txt.tr("drivekraft.settings.autosync"), (b, v) -> cfg.autoSyncMinutes = v));
         y += 22;
-        addDrawableChild(Widgets.<Integer>cycle(v -> mb(v, "drivekraft.settings.none"), nearest(cfg.reserveFreeMb, 0, 128, 256, 512, 1024, 2048, 4096), List.of(0, 128, 256, 512, 1024, 2048, 4096))
-                .tooltip(v -> Tooltip.of(Text.translatable("drivekraft.settings.reserve.tip")))
-                .build(l, y, 150, 20, Text.translatable("drivekraft.settings.reserve"), (b, v) -> cfg.reserveFreeMb = v));
-        addDrawableChild(Widgets.<Integer>cycle(v -> mb(v, "drivekraft.settings.no_limit"), nearest(cfg.maxDrivekraftMb, 0, 1024, 2048, 4096, 8192, 16384, 32768, 65536), List.of(0, 1024, 2048, 4096, 8192, 16384, 32768, 65536))
-                .tooltip(v -> Tooltip.of(Text.translatable("drivekraft.settings.limit.tip")))
-                .build(r, y, 150, 20, Text.translatable("drivekraft.settings.limit"), (b, v) -> cfg.maxDrivekraftMb = v));
+        add(Widgets.<Integer>cycle(v -> mb(v, "drivekraft.settings.none"), nearest(cfg.reserveFreeMb, 0, 128, 256, 512, 1024, 2048, 4096), List.of(0, 128, 256, 512, 1024, 2048, 4096))
+                .tooltip(v -> Widgets.tip(Txt.tr("drivekraft.settings.reserve.tip")))
+                .build(l, y, 150, 20, Txt.tr("drivekraft.settings.reserve"), (b, v) -> cfg.reserveFreeMb = v));
+        add(Widgets.<Integer>cycle(v -> mb(v, "drivekraft.settings.no_limit"), nearest(cfg.maxDrivekraftMb, 0, 1024, 2048, 4096, 8192, 16384, 32768, 65536), List.of(0, 1024, 2048, 4096, 8192, 16384, 32768, 65536))
+                .tooltip(v -> Widgets.tip(Txt.tr("drivekraft.settings.limit.tip")))
+                .build(r, y, 150, 20, Txt.tr("drivekraft.settings.limit"), (b, v) -> cfg.maxDrivekraftMb = v));
         y += 22;
-        addDrawableChild(Widgets.<Integer>cycle(v -> Text.literal(String.valueOf(v)), nearest(cfg.backupsToKeep, 1, 3, 5, 10, 20), List.of(1, 3, 5, 10, 20))
-                .build(l, y, 150, 20, Text.translatable("drivekraft.settings.backups"), (b, v) -> cfg.backupsToKeep = v));
-        addDrawableChild(CyclingButtonWidget.onOffBuilder(cfg.backupOnOpen)
-                .tooltip(v -> Tooltip.of(Text.translatable("drivekraft.settings.backup_on_open.tip")))
-                .build(r, y, 150, 20, Text.translatable("drivekraft.settings.backup_on_open"), (b, v) -> cfg.backupOnOpen = v));
+        add(Widgets.<Integer>cycle(v -> Txt.lit(String.valueOf(v)), nearest(cfg.backupsToKeep, 1, 3, 5, 10, 20), List.of(1, 3, 5, 10, 20))
+                .build(l, y, 150, 20, Txt.tr("drivekraft.settings.backups"), (b, v) -> cfg.backupsToKeep = v));
+        add(CycleButton.onOff(cfg.backupOnOpen)
+                .tooltip(v -> Widgets.tip(Txt.tr("drivekraft.settings.backup_on_open.tip")))
+                .build(r, y, 150, 20, Txt.tr("drivekraft.settings.backup_on_open"), (b, v) -> cfg.backupOnOpen = v));
         y += 22;
-        addDrawableChild(CyclingButtonWidget.onOffBuilder(cfg.ejectReminder)
-                .build(l, y, 150, 20, Text.translatable("drivekraft.settings.eject"), (b, v) -> cfg.ejectReminder = v));
-        addDrawableChild(CyclingButtonWidget.onOffBuilder(cfg.showAllDrives)
-                .tooltip(v -> Tooltip.of(Text.translatable("drivekraft.settings.all_drives.tip")))
-                .build(r, y, 150, 20, Text.translatable("drivekraft.settings.all_drives"), (b, v) -> cfg.showAllDrives = v));
+        add(CycleButton.onOff(cfg.ejectReminder)
+                .build(l, y, 150, 20, Txt.tr("drivekraft.settings.eject"), (b, v) -> cfg.ejectReminder = v));
+        add(CycleButton.onOff(cfg.showAllDrives)
+                .tooltip(v -> Widgets.tip(Txt.tr("drivekraft.settings.all_drives.tip")))
+                .build(r, y, 150, 20, Txt.tr("drivekraft.settings.all_drives"), (b, v) -> cfg.showAllDrives = v));
 
         y += 26;
         extraDrives = field(l, y, 308, String.join(";", cfg.extraDrives), "drivekraft.settings.extra_drives.hint");
-        extraDrives.setTooltip(Tooltip.of(Text.translatable("drivekraft.settings.extra_drives.tip")));
+        Widgets.setTooltip(extraDrives, Widgets.tip(Txt.tr("drivekraft.settings.extra_drives.tip")));
         y += 22;
         serverUrl = field(l, y, 308, cfg.serverUrl, "drivekraft.settings.server_url.hint");
-        serverUrl.setTooltip(Tooltip.of(Text.translatable("drivekraft.settings.server.tip")));
+        Widgets.setTooltip(serverUrl, Widgets.tip(Txt.tr("drivekraft.settings.server.tip")));
         y += 22;
         serverToken = field(l, y, 200, cfg.serverToken, "drivekraft.settings.server_token.hint");
         //#if MC >= 1.21.9
         serverToken.addFormatter((s, i) -> OrderedText.styledForwardsVisitedString("*".repeat(s.length()), Style.EMPTY));
-        //#else
+        //#elif MC >= 1.16.2
         serverToken.setRenderTextProvider((s, i) -> OrderedText.styledForwardsVisitedString("*".repeat(s.length()), Style.EMPTY));
+        //#else
+        serverToken.setRenderTextProvider((s, i) -> "*".repeat(s.length()));
         //#endif
-        testButton = addDrawableChild(ButtonWidget.builder(Text.translatable("drivekraft.settings.test"), b -> testServer()).dimensions(l + 204, y, 104, 20).build());
+        testButton = add(Widgets.builder(Txt.tr("drivekraft.settings.test"), b -> testServer()).dimensions(l + 204, y, 104, 20).build());
         y += 22;
-        addDrawableChild(ButtonWidget.builder(Text.translatable("drivekraft.settings.register"), b -> registerFileType())
-                .dimensions(l, y, 308, 20).tooltip(Tooltip.of(Text.translatable("drivekraft.settings.register.tip"))).build());
+        add(Widgets.builder(Txt.tr("drivekraft.settings.register"), b -> registerFileType())
+                .dimensions(l, y, 308, 20).tooltip(Widgets.tip(Txt.tr("drivekraft.settings.register.tip"))).build());
 
-        addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close()).dimensions(width / 2 - 100, height - 26, 200, 20).build());
+        add(Widgets.builder(Txt.tr("gui.done"), b -> close()).dimensions(width / 2 - 100, height - 26, 200, 20).build());
     }
 
     private TextFieldWidget field(int x, int y, int w, String value, String hint) {
-        TextFieldWidget f = new TextFieldWidget(textRenderer, x, y, w, 20, Text.translatable(hint));
+        TextFieldWidget f = new TextFieldWidget(textRenderer, x, y, w, 20, Txt.tr(hint));
         f.setMaxLength(512);
         f.setText(value == null ? "" : value);
-        f.setPlaceholder(Text.translatable(hint).formatted(Formatting.DARK_GRAY));
-        addDrawableChild(f);
+        Widgets.placeholder(f, Txt.tr(hint).formatted(Formatting.DARK_GRAY));
+        add(f);
         return f;
     }
 
@@ -123,10 +123,10 @@ public class DrivekraftSettingsScreen extends Screen {
     private void testServer() {
         applyFields();
         if (!cfg.serverEnabled()) {
-            serverStatus = Text.translatable("drivekraft.settings.server_disabled").formatted(Formatting.GRAY);
+            serverStatus = Txt.tr("drivekraft.settings.server_disabled").formatted(Formatting.GRAY);
             return;
         }
-        serverStatus = Text.translatable("drivekraft.server.connecting").formatted(Formatting.GRAY);
+        serverStatus = Txt.tr("drivekraft.server.connecting").formatted(Formatting.GRAY);
         RemoteClient rc = new RemoteClient(cfg.serverUrl, cfg.serverToken);
         CompletableFuture.supplyAsync(() -> {
             try {
@@ -135,14 +135,14 @@ public class DrivekraftSettingsScreen extends Screen {
             } catch (Exception e) {
                 throw new RuntimeException(e.getMessage());
             }
-        }, Util.getIoWorkerExecutor()).whenComplete((n, e) -> client.execute(() -> {
+        }, com.drivekraft.Drivekraft.io()).whenComplete((n, e) -> client.execute(() -> {
             serverStatus = e == null
-                    ? Text.translatable("drivekraft.server.online", n).formatted(Formatting.GREEN)
-                    : Text.literal(String.valueOf((Object) (e.getCause() != null ? e.getCause().getMessage() : e.getMessage()))).formatted(Formatting.RED);
+                    ? Txt.tr("drivekraft.server.online", n).formatted(Formatting.GREEN)
+                    : Txt.lit(String.valueOf((Object) (e.getCause() != null ? e.getCause().getMessage() : e.getMessage()))).formatted(Formatting.RED);
             // also shown on the button itself, for small windows
-            testButton.setMessage(Text.literal(e == null ? "✔" : "✖").formatted(e == null ? Formatting.GREEN : Formatting.RED)
-                    .append(" ").append(Text.translatable("drivekraft.settings.test")));
-            testButton.setTooltip(Tooltip.of(serverStatus));
+            testButton.setMessage(Txt.lit(e == null ? "✔" : "✖").formatted(e == null ? Formatting.GREEN : Formatting.RED)
+                    .append(" ").append(Txt.tr("drivekraft.settings.test")));
+            Widgets.setTooltip(testButton, Widgets.tip(serverStatus));
         }));
     }
 
@@ -151,37 +151,49 @@ public class DrivekraftSettingsScreen extends Screen {
             Path jar = FabricLoader.getInstance().getModContainer("drivekraft").orElseThrow().getOrigin().getPaths().get(0);
             Path java = Paths.get(ProcessHandle.current().info().command().orElse("java"));
             String msg = FileAssociation.register(jar, java);
-            client.setScreen(new NoticeScreen(() -> client.setScreen(this), Text.translatable("drivekraft.settings.register"), Text.literal(msg)));
+            Nav.open(new NoticeScreen(() -> Nav.open(this), Txt.tr("drivekraft.settings.register"), Txt.lit(msg)));
         } catch (Exception e) {
-            client.setScreen(new NoticeScreen(() -> client.setScreen(this), Text.translatable("drivekraft.error.title"), Text.literal(String.valueOf(e.getMessage()))));
+            Nav.open(new NoticeScreen(() -> Nav.open(this), Txt.tr("drivekraft.error.title"), Txt.lit(String.valueOf(e.getMessage()))));
         }
     }
 
-    private void label(DrawContext context, TextFieldWidget f, String key) {
-        Text t = Text.translatable(key);
-        int x = f.getX() - textRenderer.getWidth(t) - 6;
-        if (x >= 2) context.drawTextWithShadow(textRenderer, t, x, f.getY() + 6, 0xA0A0A0);
+    private void label(GuiCtx context, TextFieldWidget f, String key) {
+        Text t = Txt.tr(key);
+        int x = Widgets.x(f) - textRenderer.getWidth(t) - 6;
+        if (x >= 2) new Gfx(context).drawTextWithShadow(textRenderer, t, x, Widgets.y(f) + 6, 0xA0A0A0);
     }
 
+    //#if MC < 1.18
     @Override
+    public void onClose() {
+        close();
+    }
+    //#endif
+
+    //#if MC >= 1.18
+    @Override
+    //#endif
     public void close() {
         applyFields();
         cfg.save();
         SyncQueue.kick();
-        client.setScreen(parent);
+        Nav.open(parent);
         if (parent instanceof DrivekraftWorldsScreen d) d.refresh();
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(GuiCtx context, int mouseX, int mouseY, float delta) {
+        //#if MC < 1.20.2
+        renderBackground(context);
+        //#endif
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFF);
+        new Gfx(context).drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFF);
         // small labels on the right edge of each text field
         label(context, extraDrives, "drivekraft.settings.extra_drives");
         label(context, serverUrl, "drivekraft.settings.server_url");
         label(context, serverToken, "drivekraft.settings.server_token");
-        Text status = serverStatus.getString().isEmpty() && !SyncQueue.status().isEmpty() ? Text.literal(SyncQueue.status()).formatted(Formatting.GRAY) : serverStatus;
-        int statusY = serverToken.getY() + 46;
-        if (statusY + 9 < height - 28) context.drawCenteredTextWithShadow(textRenderer, status, width / 2, statusY, 0xFFFFFF);
+        Text status = serverStatus.getString().isEmpty() && !SyncQueue.status().isEmpty() ? Txt.lit(SyncQueue.status()).formatted(Formatting.GRAY) : serverStatus;
+        int statusY = Widgets.y(serverToken) + 46;
+        if (statusY + 9 < height - 28) new Gfx(context).drawCenteredTextWithShadow(textRenderer, status, width / 2, statusY, 0xFFFFFF);
     }
 }

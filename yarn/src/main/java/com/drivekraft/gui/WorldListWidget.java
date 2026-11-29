@@ -4,7 +4,6 @@ import com.drivekraft.world.DrivekraftArchive;
 import com.drivekraft.world.FileUtil;
 import com.drivekraft.world.WorldRef;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -65,9 +64,11 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             this.world = world;
         }
 
+        //#if MC >= 1.17
         @Override
+        //#endif
         public Text getNarration() {
-            return Text.translatable("narrator.select", world.name);
+            return Txt.tr("narrator.select", world.name);
         }
 
         private Identifier icon() {
@@ -88,40 +89,40 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         @Override
         //#if MC >= 1.21.9
-        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+        public void render(GuiCtx context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
             int x = getContentX();
             int y = getContentY();
         //#else
-        public void render(DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+        public void render(GuiCtx context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
         //#endif
             var tr = MinecraftClient.getInstance().textRenderer;
-            MutableText title = Text.literal(world.name);
-            if (world.summary != null && world.summary.hardcore()) title.append(Text.literal(" ❤").formatted(Formatting.RED));
-            context.drawText(tr, title, x + 35, y + 1, 0xFFFFFF, false);
+            MutableText title = Txt.lit(world.name);
+            if (world.summary != null && world.summary.hardcore()) title.append(Txt.lit(" ❤").formatted(Formatting.RED));
+            new Gfx(context).drawText(tr, title, x + 35, y + 1, 0xFFFFFF, false);
 
             MutableText where = switch (world.kind) {
-                case USB_FOLDER -> Text.literal(world.drive.label()).formatted(Formatting.AQUA)
-                        .append(Text.literal(" • ").formatted(Formatting.DARK_GRAY)).append(Text.translatable(world.mode().translationKey()).formatted(Formatting.GRAY));
-                case ARCHIVE -> Text.literal((world.drive != null ? world.drive.label() : "File") + " • .drivekraft").formatted(Formatting.GOLD)
-                        .append(Text.literal(" • ").formatted(Formatting.DARK_GRAY)).append(Text.translatable(world.mode().translationKey()).formatted(Formatting.GRAY));
-                case SERVER -> Text.translatable("drivekraft.list.server").formatted(Formatting.LIGHT_PURPLE);
-                case UNSYNCED -> Text.translatable("drivekraft.list.unsynced").formatted(Formatting.RED);
+                case USB_FOLDER -> Txt.lit(world.drive.label()).formatted(Formatting.AQUA)
+                        .append(Txt.lit(" • ").formatted(Formatting.DARK_GRAY)).append(Txt.tr(world.mode().translationKey()).formatted(Formatting.GRAY));
+                case ARCHIVE -> Txt.lit((world.drive != null ? world.drive.label() : "File") + " • .drivekraft").formatted(Formatting.GOLD)
+                        .append(Txt.lit(" • ").formatted(Formatting.DARK_GRAY)).append(Txt.tr(world.mode().translationKey()).formatted(Formatting.GRAY));
+                case SERVER -> Txt.tr("drivekraft.list.server").formatted(Formatting.LIGHT_PURPLE);
+                case UNSYNCED -> Txt.tr("drivekraft.list.unsynced").formatted(Formatting.RED);
             };
-            context.drawText(tr, where, x + 35, y + 12, 0x808080, false);
+            new Gfx(context).drawText(tr, where, x + 35, y + 12, 0x808080, false);
 
             String date = world.lastPlayed > 0 ? DATE.format(new Date(world.lastPlayed)) : "-";
-            MutableText details = Text.literal(date);
+            MutableText details = Txt.lit(date);
             if (world.sizeBytes >= 0) details.append(" • " + FileUtil.humanSize(world.sizeBytes));
             if (world.summary != null) details.append(" • " + world.summary.version());
-            if (world.status != null) details = Text.translatable(world.status).formatted(Formatting.YELLOW);
-            context.drawText(tr, details, x + 35, y + 23, 0x808080, false);
+            if (world.status != null) details = Txt.tr(world.status).formatted(Formatting.YELLOW);
+            new Gfx(context).drawText(tr, details, x + 35, y + 23, 0x808080, false);
 
-            Draw.texture(context, icon(), x, y, 32);
-            if (MinecraftClient.getInstance().options.getTouchscreen().getValue() || hovered) {
-                context.fill(x, y, x + 32, y + 32, 0xA0909090);
+            new Gfx(context).texture(icon(), x, y, 32);
+            if (hovered) {
+                new Gfx(context).fill(x, y, x + 32, y + 32, 0xA0909090);
                 boolean overIcon = mouseX - x < 32;
                 Identifier overlay = world.kind == WorldRef.Kind.UNSYNCED ? WARNING : (overIcon ? JOIN_HIGHLIGHTED : JOIN);
-                Draw.sprite(context, overlay, x, y, 32, 32);
+                new Gfx(context).sprite(overlay, x, y, 32, 32);
             }
         }
 

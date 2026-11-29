@@ -22,7 +22,11 @@ public record McServer(MinecraftServer server) implements ServerHandle {
 
     @Override
     public void saveAll() {
+        //#if MC >= 1.18
         server.saveAll(true, true, true);
+        //#else
+        server.save(true, true, true);
+        //#endif
     }
 
     @Override

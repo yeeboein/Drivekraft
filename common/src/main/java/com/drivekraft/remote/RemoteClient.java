@@ -30,7 +30,7 @@ public final class RemoteClient {
     private static final Gson GSON = new Gson();
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
-            .followRedirects(HttpClient.Redirect.NORMAL)
+            .followRedirects(HttpClient.Redirect.NEVER) // never forward the token somewhere else
             .build();
 
     public static class ConflictException extends IOException {
@@ -56,7 +56,21 @@ public final class RemoteClient {
         return new RemoteClient(cfg.serverUrl, cfg.serverToken);
     }
 
-    private HttpRequest.Builder req(String path) {
+    /** Plain http is only allowed to this computer or the home network: the token would travel unencrypted. */
+    private void checkTransport() throws IOException {
+        URI uri = URI.create(base);
+        if (!"http".equalsIgnoreCase(uri.getScheme())) return;
+        String host = uri.getHost() == null ? "" : uri.getHost();
+        try {
+            java.net.InetAddress addr = java.net.InetAddress.getByName(host);
+            if (addr.isLoopbackAddress() || addr.isSiteLocalAddress() || addr.isLinkLocalAddress()) return;
+        } catch (java.net.UnknownHostException ignored) {
+        }
+        throw new IOException("Use https:// for a server on the internet - with http:// your access token would be sent unencrypted");
+    }
+
+    private HttpRequest.Builder req(String path) throws IOException {
+        checkTransport();
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(base + path)).header("User-Agent", "Drivekraft");
         if (!token.isEmpty()) b.header("Authorization", "Bearer " + token);
         return b;

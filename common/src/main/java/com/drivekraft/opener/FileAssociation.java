@@ -27,6 +27,10 @@ public final class FileAssociation {
             throw new IOException("File type registration needs the built Drivekraft .jar (not available in a dev environment)");
         }
         // Keep a stable copy so updating or removing mods does not break double-clicking.
+        for (Path p : new Path[]{modJar, java}) {
+            String s = p.toString();
+            if (s.indexOf('\n') >= 0 || s.indexOf('\r') >= 0 || s.indexOf('\0') >= 0) throw new IOException("Unsupported characters in path: " + s);
+        }
         Path stable = LaunchRequest.home().resolve("drivekraft-opener.jar");
         Files.copy(modJar, stable, StandardCopyOption.REPLACE_EXISTING);
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
@@ -57,6 +61,22 @@ public final class FileAssociation {
         return "Registered .drivekraft for your Windows user. Double-click a world file to play it.";
     }
 
+    /** Quotes an argument for a freedesktop .desktop Exec line (escaping quotes, backslashes, $, ` and %). */
+    static String desktopQuote(String s) {
+        StringBuilder b = new StringBuilder("\"");
+        for (char c : s.toCharArray()) {
+            if (c == '"' || c == '`' || c == '$' || c == '\\') b.append('\\');
+            if (c == '%') b.append('%');
+            b.append(c);
+        }
+        return b.append('"').toString();
+    }
+
+    /** An AppleScript string literal. */
+    static String appleString(String s) {
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    }
+
     private static String regString(String s) {
         return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
@@ -80,7 +100,7 @@ public final class FileAssociation {
                 + "Type=Application\n"
                 + "Name=Drivekraft\n"
                 + "Comment=Play a Drivekraft world in Minecraft\n"
-                + "Exec=\"" + java + "\" -jar \"" + jar + "\" open %f\n"
+                + "Exec=" + desktopQuote(java.toString()) + " -jar " + desktopQuote(jar.toString()) + " open %f\n"
                 + "MimeType=application/x-drivekraft;\n"
                 + "Terminal=false\n"
                 + "NoDisplay=true\n"
@@ -97,8 +117,8 @@ public final class FileAssociation {
         Files.createDirectories(app.getParent());
         String script = "on open theFiles\n"
                 + "  repeat with f in theFiles\n"
-                + "    do shell script quoted form of \"" + java + "\" & \" -jar \" & quoted form of \"" + jar
-                + "\" & \" open \" & quoted form of (POSIX path of f) & \" > /dev/null 2>&1 &\"\n"
+                + "    do shell script quoted form of " + appleString(java.toString()) + " & \" -jar \" & quoted form of " + appleString(jar.toString())
+                + " & \" open \" & quoted form of (POSIX path of f) & \" > /dev/null 2>&1 &\"\n"
                 + "  end repeat\n"
                 + "end open\n";
         Path scpt = LaunchRequest.home().resolve("opener.applescript");

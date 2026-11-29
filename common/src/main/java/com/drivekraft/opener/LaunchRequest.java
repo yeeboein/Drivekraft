@@ -63,7 +63,13 @@ public final class LaunchRequest {
                 Files.deleteIfExists(f);
                 return Optional.empty();
             }
-            return Optional.of(Paths.get(file));
+            Path world = Paths.get(file);
+            // only ever open Drivekraft world files
+            if (!world.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".drivekraft") || !Files.isRegularFile(world)) {
+                Files.deleteIfExists(f);
+                return Optional.empty();
+            }
+            return Optional.of(world);
         } catch (Exception e) {
             return Optional.empty();
         }

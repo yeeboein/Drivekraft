@@ -81,6 +81,7 @@ public class DrivekraftConfig {
     public void save() {
         try {
             Files.writeString(file(), GSON.toJson(this), StandardCharsets.UTF_8);
+            com.drivekraft.world.FileUtil.restrictToOwner(file()); // holds your server access token
         } catch (IOException e) {
             Drivekraft.LOG.error("Could not save config", e);
         }

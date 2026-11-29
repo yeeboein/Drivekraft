@@ -1,6 +1,6 @@
 // Shared setup applied by every versions/<mc>/build.gradle
 
-version = "${rootProject.mod_version}+${project.minecraft_version}"
+version = "${rootProject.mod_version}+${project.name}"
 group = rootProject.maven_group
 
 base {
@@ -15,7 +15,8 @@ sourceSets {
 }
 
 processResources {
-    def props = [version: project.version, mc_range: project.mc_range, java_version: project.java_version]
+    def props = [version: project.version, mc_range: project.mc_range, java_version: project.java_version,
+                 fabric_api_id: project.findProperty('fabric_api_id') ?: 'fabric-api']
     inputs.properties props
     filesMatching('fabric.mod.json') {
         expand props

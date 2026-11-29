@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drivekraft</title>
-<meta name="description" content="Drivekraft - a Minecraft mod to save your worlds to a USB drive and play them from it. Free download for Fabric 26.3 and 1.21.1.">
+<meta name="description" content="Drivekraft - a Minecraft mod to save your worlds to a USB drive and play them from it. Free download for Fabric, Minecraft 1.21.11 to 26.3.">
 <meta property="og:title" content="Drivekraft - Minecraft worlds on a USB drive">
-<meta property="og:description" content="Save your worlds to a USB stick and play them anywhere. Portable .drivekraft world files. Free Fabric mod for 26.3 and 1.21.1.">
+<meta property="og:description" content="Save your worlds to a USB stick and play them anywhere. Portable .drivekraft world files. Free Fabric mod for Minecraft 1.21.11 – 26.3.">
 <meta property="og:image" content="img/menu.png">
 <link rel="icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,6 +83,8 @@
   .btn-ghost { color: var(--text); border-color: var(--border); background: var(--surface); }
   .btn-ghost:hover { border-color: var(--muted); }
   .btn svg { width: 20px; height: 20px; }
+  .pick { display: block; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .ver { font: inherit; font-size: 16px; padding: 13px 14px; border-radius: 6px; border: 2px solid var(--border); background: var(--surface); color: var(--text); min-width: 190px; }
   .small { font-size: 14px; color: var(--muted); margin-top: 14px; }
   .shot { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); background: #000; }
   .shot img { width: 100%; image-rendering: auto; }
@@ -135,7 +137,7 @@
   .theme-toggle { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 5px 8px; cursor: pointer; font: inherit; font-size: 13px; }
 </style>
 </head>
-<body>
+<body id="top">
 <div class="wrap">
   <header class="bar">
     <a class="brand pixel" href="#"><img src="img/icon.png" alt="">Drivekraft</a>
@@ -153,19 +155,25 @@
       <h1 class="pixel">Your Minecraft worlds, on a USB stick.</h1>
       <p class="lead">Drivekraft saves your worlds to a USB drive and plays them straight from it. Take a world to a friend's house, school, or any computer, and keep using the stick for your other files.</p>
       <div class="badges">
-        <span class="badge">Minecraft 26.3 &amp; 1.21.1</span>
+        <span class="badge">Minecraft 1.21.11 – 26.3</span>
         <span class="badge">Fabric</span>
         <span class="badge">Windows · macOS · Linux</span>
         <span class="badge">Free &amp; open source</span>
       </div>
+      <label class="pick" for="mcver">Your Minecraft version</label>
       <div class="cta">
-        <a class="btn btn-primary" href="https://github.com/yeeboein/Drivekraft/releases/latest/download/drivekraft-mc26.3.jar">
+        <select id="mcver" class="ver">
+          <option value="26.3">26.3</option>
+          <option value="26.2">26.2</option>
+          <option value="26.1">26.1 – 26.1.2</option>
+          <option value="1.21.11">1.21.11</option>
+        </select>
+        <a class="btn btn-primary dl" href="https://github.com/yeeboein/Drivekraft/releases/download/mc-26.3/drivekraft-mc26.3.jar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
-          Download for 26.3
+          Download
         </a>
-        <a class="btn btn-ghost" href="https://github.com/yeeboein/Drivekraft/releases/latest/download/drivekraft-mc1.21.1.jar">For 1.21 – 1.21.1</a>
       </div>
-      <p class="small">Pick the file for your Minecraft version. Needs <a href="https://fabricmc.net/use/">Fabric Loader</a> and <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for that version · <a href="#install">How to install</a> · <a href="https://github.com/yeeboein/Drivekraft/releases">All files</a></p>
+      <p class="small">Minecraft <b>1.21.11, 26.1, 26.2 and 26.3</b>. Needs <a href="https://fabricmc.net/use/">Fabric Loader</a> and <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for the same version · <a href="#install">How to install</a> · <a href="https://github.com/yeeboein/Drivekraft/releases">All releases</a></p>
     </div>
     <div class="shot"><img src="img/menu.png" alt="The Drivekraft Worlds menu in Minecraft, showing a world stored on a USB drive" width="854" height="480"></div>
   </div>
@@ -195,6 +203,11 @@
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h10"/></svg></div>
         <h3>Your other files stay safe</h3>
         <p>Drivekraft only uses its own folder. It never fills the drive and you can cap how much space it uses.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg></div>
+        <h3>Downloads window</h3>
+        <p>Exported worlds land in your Downloads folder and pop up in-game. "Show in Folder" lets you drag the file into Brave, Chrome or Discord.</p>
       </div>
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></div>
@@ -229,11 +242,11 @@
     <ol class="steps">
       <li>
         <h3>Install Fabric for your Minecraft version</h3>
-        <p>Run the <a href="https://fabricmc.net/use/">Fabric installer</a>, pick your version (<b>26.3</b> or <b>1.21.1</b>) and click Install. Then download <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for the same version.</p>
+        <p>Run the <a href="https://fabricmc.net/use/">Fabric installer</a>, pick your Minecraft version and click Install. Then download <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for the same version.</p>
       </li>
       <li>
         <h3>Download Drivekraft</h3>
-        <p>Get <a href="https://github.com/yeeboein/Drivekraft/releases/latest/download/drivekraft-mc26.3.jar"><code>drivekraft-mc26.3.jar</code></a> for Minecraft 26.3, or <a href="https://github.com/yeeboein/Drivekraft/releases/latest/download/drivekraft-mc1.21.1.jar"><code>drivekraft-mc1.21.1.jar</code></a> for 1.21 – 1.21.1.</p>
+        <p>Pick your Minecraft version at the <a href="#top">top of this page</a> and press Download. You get one small <code>.jar</code> file.</p>
       </li>
       <li>
         <h3>Put both files in your mods folder</h3>
@@ -260,6 +273,10 @@
 <section id="faq">
   <div class="wrap">
     <h2 class="pixel">FAQ</h2>
+    <details>
+      <summary>Which Minecraft versions are supported?</summary>
+      <p>Minecraft Java Edition <b>1.21.11, 26.1, 26.2 and 26.3</b> with Fabric. Each version has its own download: pick yours in the menu at the top.</p>
+    </details>
     <details>
       <summary>Can I still use the USB stick for other files?</summary>
       <p>Yes. Drivekraft only writes inside a folder called <code>Drivekraft</code> and never touches anything else. It always leaves free space on the drive (256 MB by default), and you can set a maximum size in Settings.</p>
@@ -292,11 +309,10 @@
     <h2 class="pixel">Take your worlds anywhere</h2>
     <p class="sub" style="margin-left:auto;margin-right:auto">Free and open source.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/yeeboein/Drivekraft/releases/latest/download/drivekraft-mc26.3.jar">
+      <a class="btn btn-primary" href="#top">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
-        Download for 26.3
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/yeeboein/Drivekraft/releases/latest/download/drivekraft-mc1.21.1.jar">For 1.21 – 1.21.1</a>
+        Pick your version &amp; download
+      </a>
     </div>
   </div>
 </section>
@@ -319,6 +335,13 @@
     }
     document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => show(t.dataset.os)));
     show(os);
+  })();
+  // version picker -> download link
+  (function () {
+    const sel = document.getElementById('mcver'), btn = document.querySelector('.dl');
+    const base = 'https://github.com/yeeboein/Drivekraft/releases/download/mc-';
+    function upd() { btn.href = base + sel.value + '/drivekraft-mc' + sel.value + '.jar'; btn.lastChild.textContent = ' Download for ' + sel.options[sel.selectedIndex].text; }
+    sel.addEventListener('change', upd); upd();
   })();
   // light / dark toggle (remembered per browser)
   (function () {

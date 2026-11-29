@@ -60,7 +60,7 @@
   "drivekraft.tool.copy_local": "Copy to This PC",
   "drivekraft.tool.copy_local.tip": "Add a copy to your normal Singleplayer world list",
   "drivekraft.tool.export": "Export .drivekraft...",
-  "drivekraft.tool.export.tip": "Save a .drivekraft copy anywhere you like",
+  "drivekraft.tool.export.tip": "Save a .drivekraft copy to your Downloads folder",
   "drivekraft.tool.upload": "Upload to Server",
   "drivekraft.tool.upload.tip": "Put a copy on your own Drivekraft server",
   "drivekraft.tool.download": "Download to USB",
@@ -170,7 +170,15 @@
   "drivekraft.button.convert": "→ Drivekraft",
   "drivekraft.button.convert.tip": "Turn the selected world into a Drivekraft world: copy or move it to a USB drive, or save it as a .drivekraft file",
   "drivekraft.import.save_file": "Save as File...",
-  "drivekraft.import.save_file.tip": "Pack the world into a .drivekraft file anywhere on this computer (no USB needed). Double-click it to play.",
+  "drivekraft.import.save_file.tip": "Pack the world into a .drivekraft file in your Downloads folder (no USB needed). Double-click it to play.",
   "drivekraft.literal": "%s",
-  "drivekraft.import.drop_hint": "Drag a .drivekraft file from your file manager onto the Minecraft window to play it."
+  "drivekraft.import.drop_hint": "Drag a .drivekraft file from your file manager onto the Minecraft window to play it.",
+  "drivekraft.downloads.title": "Downloads",
+  "drivekraft.downloads.hint": "Show a file in its folder, then drag it into Brave, Chrome, Discord or an email",
+  "drivekraft.downloads.reveal": "Show in Folder",
+  "drivekraft.downloads.forget": "Remove from List",
+  "drivekraft.downloads.open_folder": "Open Downloads Folder",
+  "drivekraft.downloads.none": "Nothing here yet - exported worlds show up here",
+  "drivekraft.button.downloads": "Downloads",
+  "drivekraft.button.downloads.tip": "Files Drivekraft saved for you (exported .drivekraft worlds)"
 }

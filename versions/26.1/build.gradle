@@ -1,0 +1,5 @@
+plugins {
+    // 26.x ships unobfuscated with Mojang's names: no remapping
+    id 'net.fabricmc.fabric-loom'
+}
+apply from: rootProject.file('gradle/mojmap-target.gradle')

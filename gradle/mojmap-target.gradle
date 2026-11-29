@@ -1,0 +1,15 @@
+// Shared setup for Minecraft 26.x builds (unobfuscated, Mojang's names), all built from mojmap/.
+apply from: rootProject.file('gradle/common.gradle')
+
+sourceSets {
+    main {
+        java.srcDir rootProject.file('mojmap/src/main/java')
+        resources.srcDir rootProject.file('mojmap/src/main/resources')
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}

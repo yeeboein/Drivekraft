@@ -25,7 +25,7 @@ public final class FileDialogs {
     @Nullable
     public static Path saveWorldFile(String title, String defaultName) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            String def = Paths.get(System.getProperty("user.home"), defaultName).toString();
+            String def = com.drivekraft.tools.Downloads.target(defaultName).toString();
             String r = TinyFileDialogs.tinyfd_saveFileDialog(title, def, filters(stack), "Drivekraft world (*.drivekraft)");
             if (r == null) return null;
             if (!r.toLowerCase().endsWith(".drivekraft")) r += ".drivekraft";

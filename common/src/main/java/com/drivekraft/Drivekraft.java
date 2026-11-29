@@ -1,8 +1,6 @@
 package com.drivekraft;
 
 import net.fabricmc.loader.api.FabricLoader;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,7 +9,7 @@ import java.nio.file.Path;
 /** Shared constants and well known folders. */
 public final class Drivekraft {
     public static final String MOD_ID = "drivekraft";
-    public static final Logger LOG = LoggerFactory.getLogger("Drivekraft");
+    public static final Log LOG = Log.get("Drivekraft");
 
     /** Name of the only folder Drivekraft ever writes to on a USB drive. */
     public static final String USB_FOLDER = "Drivekraft";
@@ -20,7 +18,18 @@ public final class Drivekraft {
     public static final String USB_PLAY = ".play";
     public static final String EXTENSION = ".drivekraft";
 
+    private static final java.util.concurrent.ExecutorService IO = java.util.concurrent.Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "Drivekraft-IO");
+        t.setDaemon(true);
+        return t;
+    });
+
     private Drivekraft() {}
+
+    /** Background threads for file and network work. */
+    public static java.util.concurrent.ExecutorService io() {
+        return IO;
+    }
 
     /** {@code .minecraft/drivekraft} - local working data (config, staging, outbox). */
     public static Path dataDir() {
