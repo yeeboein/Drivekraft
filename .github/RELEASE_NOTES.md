@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/yeeboein/Drivekraft/main/docs/img/icon.png" width="96" alt="Drivekraft icon">
+  <img src="https://raw.githubusercontent.com/yeeboein/Drivekraft/main/.github/img/icon.png" width="96" alt="Drivekraft icon">
 </p>
 
 <h2 align="center">Drivekraft {{VERSION}} for Minecraft {{LABEL}}</h2>
 
 <p align="center">
   Fabric · Windows / macOS / Linux<br>
-  <a href="https://yeeboein.github.io/Drivekraft/">Download page</a> · <a href="https://github.com/yeeboein/Drivekraft#readme">Full guide</a> · <a href="https://github.com/yeeboein/Drivekraft/releases">Other Minecraft versions</a>
+  <a href="https://github.com/yeeboein/Drivekraft#readme">Full guide</a> · <a href="https://github.com/yeeboein/Drivekraft/releases">Other Minecraft versions</a>
 </p>
 
-![The Drivekraft Worlds menu](https://raw.githubusercontent.com/yeeboein/Drivekraft/main/docs/img/menu.png)
+![The Drivekraft Worlds menu](https://raw.githubusercontent.com/yeeboein/Drivekraft/main/.github/img/menu.png)
 
 ## ⬇ Download
 
