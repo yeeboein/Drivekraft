@@ -21,6 +21,6 @@ public final class Toasts {
 
     private static void show(SystemToast.SystemToastId id, Component title, Component body) {
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> SystemToast.addOrUpdate(mc.gui.toastManager(), id, title, body));
+        mc.execute(() -> SystemToast.addOrUpdate(Compat.toasts(), id, title, body));
     }
 }

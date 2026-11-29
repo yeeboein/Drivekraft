@@ -1,5 +1,6 @@
 package com.drivekraft.gui;
 
+import com.drivekraft.mc.Compat;
 import com.drivekraft.config.DrivekraftConfig;
 import com.drivekraft.drive.UsbDrive;
 import com.drivekraft.session.SessionManager;
@@ -18,7 +19,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
-import com.mojang.blaze3d.Blaze3D;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -48,14 +48,14 @@ public class WorldToolsScreen extends Screen {
             case USB_FOLDER, ARCHIVE -> {
                 boolean folder = world.kind == WorldRef.Kind.USB_FOLDER;
                 a.add(new Action("backup", this::backup, true));
-                a.add(new Action("backups", () -> minecraft.gui.setScreen(new BackupsScreen(this, world)), true));
+                a.add(new Action("backups", () -> Compat.setScreen(new BackupsScreen(this, world)), true));
                 a.add(new Action("verify", this::verify, true));
                 a.add(new Action(folder ? "to_archive" : "to_folder", this::convert, world.drive != null));
                 a.add(new Action("copy_local", this::copyLocal, true));
                 a.add(new Action("export", this::export, true));
                 a.add(new Action("upload", this::upload, server));
                 a.add(new Action("rename", this::rename, true));
-                a.add(new Action(folder ? "open_folder" : "show_file", () -> Blaze3D.openPath(folder ? world.path : world.path.getParent()), true));
+                a.add(new Action(folder ? "open_folder" : "show_file", () -> Compat.openPath(folder ? world.path : world.path.getParent()), true));
                 a.add(new Action("delete", this::delete, true));
             }
             case SERVER -> {
@@ -68,7 +68,7 @@ public class WorldToolsScreen extends Screen {
                 a.add(new Action("retry_save", () -> WorldLauncher.play(parent, world), true));
                 a.add(new Action("keep_local", this::keepLocal, true));
                 a.add(new Action("verify", this::verify, true));
-                a.add(new Action("open_folder", () -> Blaze3D.openPath(world.path), true));
+                a.add(new Action("open_folder", () -> Compat.openPath(world.path), true));
                 a.add(new Action("discard", this::delete, true));
             }
         }
@@ -100,7 +100,7 @@ public class WorldToolsScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.gui.setScreen(parent);
+        Compat.setScreen(parent);
         parent.refresh();
     }
 
@@ -108,12 +108,12 @@ public class WorldToolsScreen extends Screen {
 
     private void done(Component message) {
         Toasts.info(Component.translatable("drivekraft.title"), message);
-        minecraft.gui.setScreen(parent);
+        Compat.setScreen(parent);
         parent.refresh();
     }
 
     private void notice(Component message) {
-        minecraft.gui.setScreen(new AlertScreen(() -> minecraft.gui.setScreen(this), title, message));
+        Compat.setScreen(new AlertScreen(() -> Compat.setScreen(this), title, message));
     }
 
     private void backup() {
@@ -158,7 +158,7 @@ public class WorldToolsScreen extends Screen {
         if (drives.size() == 1) {
             downloadTo(drives.get(0));
         } else {
-            minecraft.gui.setScreen(new ChoiceScreen(this, Component.translatable("drivekraft.pick_drive.title"), Component.translatable("drivekraft.pick_drive.download"),
+            Compat.setScreen(new ChoiceScreen(this, Component.translatable("drivekraft.pick_drive.title"), Component.translatable("drivekraft.pick_drive.download"),
                     drives.stream().map(d -> (Component) Component.literal(d.summary())).toList(), i -> downloadTo(drives.get(i))));
         }
     }
@@ -169,7 +169,7 @@ public class WorldToolsScreen extends Screen {
     }
 
     private void rename() {
-        minecraft.gui.setScreen(new RenameScreen(this, world.name, name -> TaskScreen.run(this, Component.translatable("drivekraft.tool.rename"), p -> {
+        Compat.setScreen(new RenameScreen(this, world.name, name -> TaskScreen.run(this, Component.translatable("drivekraft.tool.rename"), p -> {
             WorldTools.rename(world, name);
             return name;
         }, n -> done(Component.translatable("drivekraft.msg.renamed", n)))));
@@ -182,9 +182,9 @@ public class WorldToolsScreen extends Screen {
 
     private void delete() {
         Component question = Component.translatable(world.kind == WorldRef.Kind.UNSYNCED ? "drivekraft.confirm.discard" : "drivekraft.confirm.delete", world.name);
-        minecraft.gui.setScreen(new ConfirmScreen(yes -> {
+        Compat.setScreen(new ConfirmScreen(yes -> {
             if (!yes) {
-                minecraft.gui.setScreen(this);
+                Compat.setScreen(this);
                 return;
             }
             TaskScreen.run(this, Component.translatable("drivekraft.tool.delete"), p -> {

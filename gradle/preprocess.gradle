@@ -1,0 +1,97 @@
+// A tiny source preprocessor so one source tree can target many Minecraft versions.
+//
+//   //#if MC >= 1.21.2           (also <, <=, >, ==, !=, combined with && and ||)
+//   ...code for 1.21.2 and newer...
+//   //#elif MC >= 1.20
+//   ...
+//   //#else
+//   ...
+//   //#endif
+//
+// Lines in inactive branches are replaced by empty lines, so compiler line numbers still match the source.
+
+static int[] parseVersion(String v) {
+    def parts = v.trim().split(/\./).collect { it as int }
+    while (parts.size() < 3) parts << 0
+    return parts as int[]
+}
+
+static int compareVersions(String a, String b) {
+    def x = parseVersion(a), y = parseVersion(b)
+    for (i in 0..2) { if (x[i] != y[i]) return x[i] <=> y[i] }
+    return 0
+}
+
+static boolean evalAtom(String atom, String mc) {
+    def m = atom.trim() =~ /^MC\s*(>=|<=|==|!=|>|<)\s*([0-9.]+)$/
+    if (!m.matches()) throw new GradleException("Bad preprocessor condition: '${atom}'")
+    int c = compareVersions(mc, m.group(2))
+    switch (m.group(1)) {
+        case '>=': return c >= 0
+        case '<=': return c <= 0
+        case '>': return c > 0
+        case '<': return c < 0
+        case '==': return c == 0
+        default: return c != 0
+    }
+}
+
+static boolean evalCondition(String cond, String mc) {
+    return cond.split(/\|\|/).any { part -> part.split(/&&/).every { evalAtom(it, mc) } }
+}
+
+static String preprocess(String text, String mc, String fileName) {
+    def out = new StringBuilder()
+    def stack = []   // each: [active, anyBranchTaken, parentActive]
+    boolean active = true
+    text.eachLine { line ->
+        def t = line.trim()
+        if (t.startsWith('//#if ')) {
+            boolean res = evalCondition(t.substring(6), mc)
+            stack.push([active, res])
+            active = active && res
+            out << '\n'
+        } else if (t.startsWith('//#elif ')) {
+            def top = stack.last()
+            boolean parent = top[0]
+            boolean res = !top[1] && evalCondition(t.substring(8), mc)
+            if (res) top[1] = true
+            active = parent && res
+            out << '\n'
+        } else if (t == '//#else') {
+            def top = stack.last()
+            boolean parent = top[0]
+            active = parent && !top[1]
+            top[1] = true
+            out << '\n'
+        } else if (t == '//#endif') {
+            if (stack.isEmpty()) throw new GradleException("Unbalanced //#endif in ${fileName}")
+            active = stack.pop()[0]
+            out << '\n'
+        } else {
+            out << (active ? line : '') << '\n'
+        }
+    }
+    if (!stack.isEmpty()) throw new GradleException("Missing //#endif in ${fileName}")
+    return out.toString()
+}
+
+ext.preprocessSources = { File srcDir, File outDir, String mc ->
+    def task = tasks.register('preprocessJava') {
+        inputs.dir(srcDir)
+        inputs.property('mc', mc)
+        outputs.dir(outDir)
+        doLast {
+            project.delete(outDir)
+            srcDir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                if (!f.name.endsWith('.java')) return
+                def rel = srcDir.toPath().relativize(f.toPath()).toString()
+                def target = new File(outDir, rel)
+                target.parentFile.mkdirs()
+                target.text = preprocess(f.text, mc, rel)
+            }
+        }
+    }
+    sourceSets.main.java.srcDir(task.map { outDir })
+    return task
+}

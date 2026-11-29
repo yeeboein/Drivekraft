@@ -1,5 +1,6 @@
 package com.drivekraft.gui;
 
+import com.drivekraft.mc.Compat;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
@@ -49,7 +50,7 @@ public class RenameScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.gui.setScreen(parent);
+        Compat.setScreen(parent);
     }
 
     @Override

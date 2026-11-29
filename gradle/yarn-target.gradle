@@ -1,0 +1,13 @@
+// Shared setup for every Minecraft version built from the yarn/ source tree (1.14 - 1.21.11).
+apply from: rootProject.file('gradle/common.gradle')
+apply from: rootProject.file('gradle/preprocess.gradle')
+
+preprocessSources(rootProject.file('yarn/src/main/java'), layout.buildDirectory.dir('preprocessed/java').get().asFile, project.minecraft_version)
+sourceSets.main.resources.srcDir rootProject.file('yarn/src/main/resources')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}

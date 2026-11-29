@@ -1,5 +1,6 @@
 package com.drivekraft.gui;
 
+import com.drivekraft.mc.Compat;
 import com.drivekraft.world.DrivekraftArchive;
 import com.drivekraft.world.FileUtil;
 import com.drivekraft.world.WorldRef;
@@ -13,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
-import com.mojang.blaze3d.Blaze3D;
 
 import java.nio.file.Files;
 import java.text.DateFormat;

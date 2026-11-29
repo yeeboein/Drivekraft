@@ -14,8 +14,9 @@ pluginManagement {
 
 rootProject.name = 'drivekraft'
 
-// Every folder in versions/ is one Minecraft version build.
+// Every folder in versions/ is one Minecraft version build (folders containing a WIP file are skipped).
 file('versions').eachDir { dir ->
+    if (new File(dir, 'WIP').exists()) return
     include ":${dir.name}"
     project(":${dir.name}").projectDir = dir
 }

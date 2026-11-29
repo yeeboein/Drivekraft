@@ -1,5 +1,6 @@
 package com.drivekraft.gui;
 
+import com.drivekraft.mc.Compat;
 import com.drivekraft.tools.BackupTool;
 import com.drivekraft.world.FileUtil;
 import com.drivekraft.world.WorldRef;
@@ -14,7 +15,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-import com.mojang.blaze3d.Blaze3D;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,7 +47,7 @@ public class BackupsScreen extends Screen {
             try {
                 Path dir = BackupTool.backupDir(world);
                 Files.createDirectories(dir);
-                Blaze3D.openPath(dir);
+                Compat.openPath(dir);
             } catch (Exception ignored) {
             }
         }).bounds(l, height - 28, 150, 20).build());
@@ -64,15 +64,15 @@ public class BackupsScreen extends Screen {
     private void restoreSelected() {
         BackupList.Entry e = list.getSelected();
         if (e == null) return;
-        minecraft.gui.setScreen(new ConfirmScreen(yes -> {
+        Compat.setScreen(new ConfirmScreen(yes -> {
             if (!yes) {
-                minecraft.gui.setScreen(this);
+                Compat.setScreen(this);
                 return;
             }
             TaskScreen.run(this, Component.translatable("drivekraft.backups.restore"), p -> {
                 BackupTool.restore(world, e.file, p);
                 return null;
-            }, r -> minecraft.gui.setScreen(new AlertScreen(() -> minecraft.gui.setScreen(parent), title, Component.translatable("drivekraft.msg.restored"))));
+            }, r -> Compat.setScreen(new AlertScreen(() -> Compat.setScreen(parent), title, Component.translatable("drivekraft.msg.restored"))));
         }, Component.translatable("drivekraft.backups.restore"), Component.translatable("drivekraft.confirm.restore", e.file.getFileName().toString())));
     }
 
@@ -83,12 +83,12 @@ public class BackupsScreen extends Screen {
             Files.deleteIfExists(e.file);
         } catch (Exception ignored) {
         }
-        minecraft.gui.setScreen(new BackupsScreen(parent, world));
+        Compat.setScreen(new BackupsScreen(parent, world));
     }
 
     @Override
     public void onClose() {
-        minecraft.gui.setScreen(parent);
+        Compat.setScreen(parent);
     }
 
     @Override

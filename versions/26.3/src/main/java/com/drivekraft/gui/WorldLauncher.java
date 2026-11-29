@@ -1,5 +1,6 @@
 package com.drivekraft.gui;
 
+import com.drivekraft.mc.Compat;
 import com.drivekraft.config.PlayMode;
 import com.drivekraft.session.SessionManager;
 import com.drivekraft.mc.Toasts;
@@ -27,12 +28,12 @@ public final class WorldLauncher {
                 return null;
             }, r -> {
                 Toasts.info(Component.translatable("drivekraft.toast.saved.title"), Component.translatable("drivekraft.toast.retry_ok", world.name));
-                minecraft.gui.setScreen(parent);
+                Compat.setScreen(parent);
             });
             return;
         }
         if (world.drive != null && !world.drive.present()) {
-            minecraft.gui.setScreen(new AlertScreen(() -> minecraft.gui.setScreen(parent), Component.translatable("drivekraft.error.title"),
+            Compat.setScreen(new AlertScreen(() -> Compat.setScreen(parent), Component.translatable("drivekraft.error.title"),
                     Component.translatable("drivekraft.error.drive_missing", world.drive.label())));
             return;
         }
@@ -49,7 +50,7 @@ public final class WorldLauncher {
         LevelStorageSource storage = LevelStorageSource.createDefault(p.savesDir());
         new WorldOpenFlows(minecraft, storage).openWorld(p.record().folderName, () -> {
             SessionManager.cancelLaunch(p.record());
-            minecraft.gui.setScreen(parent);
+            Compat.setScreen(parent);
         });
     }
 
@@ -58,7 +59,7 @@ public final class WorldLauncher {
         Minecraft minecraft = Minecraft.getInstance();
         Optional<WorldRef> ref = WorldIndex.forArchive(file);
         if (ref.isEmpty()) {
-            minecraft.gui.setScreen(new AlertScreen(() -> minecraft.gui.setScreen(parent), Component.translatable("drivekraft.error.title"),
+            Compat.setScreen(new AlertScreen(() -> Compat.setScreen(parent), Component.translatable("drivekraft.error.title"),
                     Component.translatable("drivekraft.error.not_a_world", file.getFileName().toString())));
             return;
         }

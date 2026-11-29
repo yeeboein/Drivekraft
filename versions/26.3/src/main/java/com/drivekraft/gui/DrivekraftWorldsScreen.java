@@ -1,5 +1,6 @@
 package com.drivekraft.gui;
 
+import com.drivekraft.mc.Compat;
 import com.drivekraft.Drivekraft;
 import com.drivekraft.config.DrivekraftConfig;
 import com.drivekraft.drive.UsbDrive;
@@ -20,7 +21,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
-import com.mojang.blaze3d.Blaze3D;
 import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Files;
@@ -70,11 +70,11 @@ public class DrivekraftWorldsScreen extends Screen {
         createButton = addRenderableWidget(Button.builder(Component.translatable("drivekraft.button.create"), b -> createOnUsb())
                 .bounds(l + 208, height - 52, 100, 20).tooltip(Tooltip.create(Component.translatable("drivekraft.button.create.tip"))).build());
 
-        addRenderableWidget(Button.builder(Component.translatable("drivekraft.button.add"), b -> minecraft.gui.setScreen(new ImportWorldScreen(this, drives)))
+        addRenderableWidget(Button.builder(Component.translatable("drivekraft.button.add"), b -> Compat.setScreen(new ImportWorldScreen(this, drives)))
                 .bounds(l, height - 28, 74, 20).tooltip(Tooltip.create(Component.translatable("drivekraft.button.add.tip"))).build());
         toolsButton = addRenderableWidget(Button.builder(Component.translatable("drivekraft.button.tools"), b -> openTools())
                 .bounds(l + 78, height - 28, 74, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("drivekraft.button.settings"), b -> minecraft.gui.setScreen(new DrivekraftSettingsScreen(this)))
+        addRenderableWidget(Button.builder(Component.translatable("drivekraft.button.settings"), b -> Compat.setScreen(new DrivekraftSettingsScreen(this)))
                 .bounds(l + 156, height - 28, 74, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose())
                 .bounds(l + 234, height - 28, 74, 20).build());
@@ -212,7 +212,7 @@ public class DrivekraftWorldsScreen extends Screen {
 
     private void openTools() {
         WorldRef w = selected();
-        if (w != null) minecraft.gui.setScreen(new WorldToolsScreen(this, w, drives));
+        if (w != null) Compat.setScreen(new WorldToolsScreen(this, w, drives));
     }
 
     private void createOnUsb() {
@@ -221,13 +221,13 @@ public class DrivekraftWorldsScreen extends Screen {
             startCreate(drives.get(0));
             return;
         }
-        minecraft.gui.setScreen(new ChoiceScreen(this, Component.translatable("drivekraft.pick_drive.title"), Component.translatable("drivekraft.pick_drive.create"),
+        Compat.setScreen(new ChoiceScreen(this, Component.translatable("drivekraft.pick_drive.title"), Component.translatable("drivekraft.pick_drive.create"),
                 drives.stream().map(d -> (Component) Component.literal(d.summary())).toList(), i -> startCreate(drives.get(i))));
     }
 
     private void startCreate(UsbDrive drive) {
         SessionManager.armNewWorld(drive);
-        CreateWorldScreen.openFresh(minecraft, () -> minecraft.gui.setScreen(this));
+        CreateWorldScreen.openFresh(minecraft, () -> Compat.setScreen(this));
     }
 
     @Override
@@ -244,7 +244,7 @@ public class DrivekraftWorldsScreen extends Screen {
     public void tick() {
         super.tick();
         // the create screen was left without making a world
-        if (minecraft.gui.screen() == this) SessionManager.disarmNewWorld();
+        if (Compat.screen() == this) SessionManager.disarmNewWorld();
     }
 
     @Override
@@ -255,7 +255,7 @@ public class DrivekraftWorldsScreen extends Screen {
     @Override
     public void onClose() {
         icons.clear();
-        minecraft.gui.setScreen(parent);
+        Compat.setScreen(parent);
     }
 
     @Override

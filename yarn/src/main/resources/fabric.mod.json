@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "drivekraft",
+  "version": "${version}",
+  "name": "Drivekraft",
+  "description": "Save your worlds to a USB drive and play them from it. Adds a 'Drivekraft Worlds' menu, portable .drivekraft world files, and optional sync to your own server.",
+  "authors": ["yeeboein"],
+  "contact": {
+    "sources": "https://github.com/yeeboein/drivekraft"
+  },
+  "license": "MIT",
+  "icon": "assets/drivekraft/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.drivekraft.DrivekraftClient"]
+  },
+  "mixins": ["drivekraft.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${mc_range}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  }
+}

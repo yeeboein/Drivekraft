@@ -1,5 +1,6 @@
 package com.drivekraft.gui;
 
+import com.drivekraft.mc.Compat;
 import com.drivekraft.Drivekraft;
 import com.drivekraft.tools.Progress;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -7,7 +8,6 @@ import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-import com.mojang.blaze3d.Blaze3D;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -35,7 +35,7 @@ public class TaskScreen extends Screen implements Progress {
     }
 
     public static <T> void run(Screen parent, Component title, Task<T> task, Consumer<T> onDone) {
-        net.minecraft.client.Minecraft.getInstance().gui.setScreen(new TaskScreen(parent, title, task, onDone));
+        Compat.setScreen(new TaskScreen(parent, title, task, onDone));
     }
 
     @Override
@@ -55,7 +55,7 @@ public class TaskScreen extends Screen implements Progress {
                 Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
                 Drivekraft.LOG.error("{} failed", getTitle().getString(), cause);
                 String msg = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
-                minecraft.gui.setScreen(new AlertScreen(() -> minecraft.gui.setScreen(parent), Component.translatable("drivekraft.error.title"), Component.literal(msg)));
+                Compat.setScreen(new AlertScreen(() -> Compat.setScreen(parent), Component.translatable("drivekraft.error.title"), Component.literal(msg)));
             }
         }));
     }

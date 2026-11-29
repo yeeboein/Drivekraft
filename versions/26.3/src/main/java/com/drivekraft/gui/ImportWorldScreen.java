@@ -1,5 +1,6 @@
 package com.drivekraft.gui;
 
+import com.drivekraft.mc.Compat;
 import com.drivekraft.drive.UsbDrive;
 import com.drivekraft.mc.Toasts;
 import com.drivekraft.tools.WorldTools;
@@ -16,7 +17,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
-import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 
@@ -92,7 +92,7 @@ public class ImportWorldScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("drivekraft.import.open_file"), b -> {
             Path f = FileDialogs.openWorldFile(Component.translatable("drivekraft.import.open_file").getString());
             if (f != null) WorldLauncher.playFile(parent, f);
-            else minecraft.gui.setScreen(new net.minecraft.client.gui.screens.AlertScreen(() -> minecraft.gui.setScreen(this),
+            else Compat.setScreen(new net.minecraft.client.gui.screens.AlertScreen(() -> Compat.setScreen(this),
                     Component.translatable("drivekraft.import.open_file"), Component.translatable("drivekraft.import.drop_hint")));
         }).bounds(l + 104, height - 28, 100, 20).tooltip(Tooltip.create(Component.translatable("drivekraft.import.open_file.tip"))).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose()).bounds(l + 208, height - 28, 100, 20).build());
@@ -116,16 +116,16 @@ public class ImportWorldScreen extends Screen {
         TaskScreen.run(this, Component.translatable("drivekraft.import.save_file"), p -> {
             WorldTools.exportLocal(dir, e.summary.getLevelName(), out, p);
             return out;
-        }, o -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.AlertScreen(() -> minecraft.gui.setScreen(this), title,
+        }, o -> Compat.setScreen(new net.minecraft.client.gui.screens.AlertScreen(() -> Compat.setScreen(this), title,
                 Component.translatable("drivekraft.msg.exported", o.toString()))));
     }
 
     private void confirmMove() {
         LocalList.Entry e = list.getSelected();
         if (e == null) return;
-        minecraft.gui.setScreen(new ConfirmScreen(yes -> {
+        Compat.setScreen(new ConfirmScreen(yes -> {
             if (yes) doImport(true);
-            else minecraft.gui.setScreen(this);
+            else Compat.setScreen(this);
         }, Component.translatable("drivekraft.import.move"), Component.translatable("drivekraft.confirm.move", e.summary.getLevelName(), target.label())));
     }
 
@@ -145,7 +145,7 @@ public class ImportWorldScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.gui.setScreen(parent);
+        Compat.setScreen(parent);
         parent.refresh();
     }
 

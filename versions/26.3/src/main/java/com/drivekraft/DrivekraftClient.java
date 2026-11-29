@@ -1,5 +1,6 @@
 package com.drivekraft;
 
+import com.drivekraft.mc.Compat;
 import com.drivekraft.config.DrivekraftConfig;
 import com.drivekraft.drive.DriveScanner;
 import com.drivekraft.drive.UsbDrive;
@@ -36,7 +37,6 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
-import com.mojang.blaze3d.Blaze3D;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -61,7 +61,7 @@ public class DrivekraftClient implements ClientModInitializer {
                 int w = Math.min(110, width / 2 - 112);
                 boolean fits = w >= 70;
                 Button button = Button.builder(Component.translatable("drivekraft.button.open_menu"),
-                                b -> minecraft.gui.setScreen(new DrivekraftWorldsScreen(screen)))
+                                b -> Compat.setScreen(new DrivekraftWorldsScreen(screen)))
                         .bounds(6, fits ? 22 : 2, fits ? w : 100, fits ? 20 : 18)
                         .tooltip(Tooltip.create(Component.translatable("drivekraft.button.open_menu.tip")))
                         .build();
@@ -78,7 +78,7 @@ public class DrivekraftClient implements ClientModInitializer {
                                 }
                             }
                             DrivekraftWorldsScreen dk = new DrivekraftWorldsScreen(screen);
-                            minecraft.gui.setScreen(new ImportWorldScreen(dk, DriveScanner.scan(), selected));
+                            Compat.setScreen(new ImportWorldScreen(dk, DriveScanner.scan(), selected));
                         })
                         .bounds(rfits ? rx : width - 106, rfits ? 22 : 2, rfits ? rw : 100, rfits ? 20 : 18)
                         .tooltip(Tooltip.create(Component.translatable("drivekraft.button.convert.tip")))
@@ -87,7 +87,7 @@ public class DrivekraftClient implements ClientModInitializer {
                 // Shortcut left of "Singleplayer" - vanilla skips the world list when there are no local worlds,
                 // so this is the way in for people who keep all their worlds on USB.
                 Screens.getWidgets(screen).add(new IconButton(width / 2 - 124, height / 4 + 48, Component.translatable("drivekraft.button.open_menu"),
-                        b -> minecraft.gui.setScreen(new DrivekraftWorldsScreen(screen))));
+                        b -> Compat.setScreen(new DrivekraftWorldsScreen(screen))));
             }
         });
 
@@ -109,8 +109,8 @@ public class DrivekraftClient implements ClientModInitializer {
         if (tick % 100 == 0) Util.ioPool().execute(LaunchRequest::beat);
         if (tick % 20 != 0) return;
 
-        Screen screen = minecraft.gui.screen();
-        boolean atMenu = minecraft.level == null && minecraft.gui.overlay() == null
+        Screen screen = Compat.screen();
+        boolean atMenu = minecraft.level == null && Compat.overlay() == null
                 && (screen instanceof TitleScreen || screen instanceof SelectWorldScreen || screen instanceof DrivekraftWorldsScreen);
 
         // -Ddrivekraft.open=<file> on the game's command line
@@ -177,7 +177,7 @@ public class DrivekraftClient implements ClientModInitializer {
                         ctx.getSource().sendError(Component.translatable("drivekraft.cmd.leave_first"));
                         return 0;
                     }
-                    minecraft.execute(() -> minecraft.gui.setScreen(new DrivekraftWorldsScreen(minecraft.gui.screen())));
+                    minecraft.execute(() -> Compat.setScreen(new DrivekraftWorldsScreen(Compat.screen())));
                     return 1;
                 })));
     }

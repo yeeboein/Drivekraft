@@ -1,5 +1,6 @@
 package com.drivekraft.gui;
 
+import com.drivekraft.mc.Compat;
 import com.drivekraft.config.DrivekraftConfig;
 import com.drivekraft.config.PlayMode;
 import com.drivekraft.opener.FileAssociation;
@@ -19,7 +20,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
-import com.mojang.blaze3d.Blaze3D;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -153,9 +153,9 @@ public class DrivekraftSettingsScreen extends Screen {
             Path jar = FabricLoader.getInstance().getModContainer("drivekraft").orElseThrow().getOrigin().getPaths().get(0);
             Path java = Paths.get(ProcessHandle.current().info().command().orElse("java"));
             String msg = FileAssociation.register(jar, java);
-            minecraft.gui.setScreen(new AlertScreen(() -> minecraft.gui.setScreen(this), Component.translatable("drivekraft.settings.register"), Component.literal(msg)));
+            Compat.setScreen(new AlertScreen(() -> Compat.setScreen(this), Component.translatable("drivekraft.settings.register"), Component.literal(msg)));
         } catch (Exception e) {
-            minecraft.gui.setScreen(new AlertScreen(() -> minecraft.gui.setScreen(this), Component.translatable("drivekraft.error.title"), Component.literal(String.valueOf(e.getMessage()))));
+            Compat.setScreen(new AlertScreen(() -> Compat.setScreen(this), Component.translatable("drivekraft.error.title"), Component.literal(String.valueOf(e.getMessage()))));
         }
     }
 
@@ -170,7 +170,7 @@ public class DrivekraftSettingsScreen extends Screen {
         applyFields();
         cfg.save();
         SyncQueue.kick();
-        minecraft.gui.setScreen(parent);
+        Compat.setScreen(parent);
         if (parent instanceof DrivekraftWorldsScreen d) d.refresh();
     }
 
